@@ -1,36 +1,39 @@
 /* C:\Users\User\Dev\mokjikimi\src\styles\mokjikimi.css */
 
 /* ==========================================================================
-   목지키미 (Mokjikimi) - Modern Dark Glassmorphism Design System
+   목지키미 (Mokjikimi) - Full Dashboard Design System
    ========================================================================== */
 
 :root {
   /* Color Palette */
-  --bg-primary: #0b0f19;
-  --bg-secondary: #111827;
-  --bg-card: rgba(17, 24, 39, 0.85);
-  --bg-card-hover: rgba(31, 41, 55, 0.95);
-  --border-color: rgba(55, 65, 81, 0.6);
-  --border-glow: rgba(99, 102, 241, 0.3);
+  --bg-primary: #07090e;
+  --bg-secondary: #0d121f;
+  --bg-card: rgba(15, 23, 42, 0.75);
+  --bg-card-hover: rgba(30, 41, 59, 0.85);
+  --border-color: rgba(51, 65, 85, 0.6);
+  --border-glow: rgba(99, 102, 241, 0.35);
 
   /* Status Colors */
   --color-good: #10b981;
   --color-good-bg: rgba(16, 185, 129, 0.12);
   --color-good-border: rgba(16, 185, 129, 0.35);
 
+  --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.12);
+
   --color-bad: #ef4444;
   --color-bad-bg: rgba(239, 68, 68, 0.15);
-  --color-bad-border: rgba(239, 68, 68, 0.45);
-  --color-bad-glow: rgba(239, 68, 68, 0.4);
+  --color-bad-border: rgba(239, 68, 68, 0.5);
+  --color-bad-glow: rgba(239, 68, 68, 0.45);
 
   --color-primary: #6366f1;
   --color-primary-hover: #4f46e5;
   --color-primary-glow: rgba(99, 102, 241, 0.4);
 
   /* Typography */
-  --text-main: #f9fafb;
-  --text-muted: #9ca3af;
-  --text-dim: #6b7280;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
 
   /* Transitions */
   --transition-fast: 0.15s ease;
@@ -49,15 +52,17 @@ body {
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-primary);
   background-image: 
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(239, 68, 68, 0.08) 0px, transparent 50%);
+    radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.12) 0px, transparent 45%),
+    radial-gradient(at 85% 85%, rgba(239, 68, 68, 0.08) 0px, transparent 45%),
+    radial-gradient(at 50% 50%, rgba(16, 185, 129, 0.05) 0px, transparent 60%);
+  background-attachment: fixed;
   color: var(--text-main);
   line-height: 1.5;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Glassmorphic Card Container */
+/* Glassmorphic Panel Container */
 .glass-panel {
   background: var(--bg-card);
   backdrop-filter: blur(16px);
@@ -69,46 +74,154 @@ body {
 }
 
 .glass-panel:hover {
-  border-color: rgba(99, 102, 241, 0.4);
+  border-color: rgba(99, 102, 241, 0.35);
 }
 
-/* Header Styles */
-.app-header {
+/* GNB Navigation Bar */
+.gnb-navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 1.25rem;
+  padding: 1rem 1.5rem;
+  background: rgba(11, 15, 25, 0.85);
+  backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 
-.app-title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  background: linear-gradient(135deg, #a5b4fc, #6366f1);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.gnb-brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
-.app-subtitle {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-top: 0.25rem;
+.gnb-logo {
+  font-size: 1.6rem;
+  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.6));
 }
 
-.badge-pill {
+.gnb-title-group h1 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #e0e7ff, #818cf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+}
+
+.gnb-title-group p {
   font-size: 0.75rem;
-  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* GNB Right Actions (Persona Toggle & User Profile) */
+.gnb-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.persona-switch {
+  display: flex;
+  align-items: center;
+  background: rgba(30, 41, 59, 0.7);
+  padding: 0.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+}
+
+.persona-btn {
   padding: 0.35rem 0.85rem;
   border-radius: 9999px;
-  background: rgba(99, 102, 241, 0.15);
-  color: #a5b4fc;
-  border: 1px solid rgba(99, 102, 241, 0.35);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
+}
+
+.persona-btn.active {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(30, 41, 59, 0.6);
+  padding: 0.35rem 0.75rem 0.35rem 0.45rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #10b981);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: #fff;
+}
+
+/* KPI Summary Cards Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.kpi-card {
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.kpi-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.kpi-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.03em;
+}
+
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.kpi-sub {
+  font-size: 0.7rem;
+  color: var(--text-dim);
 }
 
 /* AI Vision HUD Viewport */
@@ -117,14 +230,13 @@ body {
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #000;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
   border: 2px solid var(--border-color);
-  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9);
   transition: all var(--transition-normal);
 }
 
-/* HUD Viewport 상태별 글로우 효과 */
 .hud-viewport.good-posture {
   border-color: var(--color-good-border);
   box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
@@ -138,7 +250,7 @@ body {
 
 @keyframes pulseRed {
   0% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.3); }
-  100% { box-shadow: 0 0 35px rgba(239, 68, 68, 0.7); }
+  100% { box-shadow: 0 0 40px rgba(239, 68, 68, 0.75); }
 }
 
 /* AI 스캔라인 애니메이션 */
@@ -150,15 +262,31 @@ body {
   height: 2px;
   background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.8), transparent);
   box-shadow: 0 0 8px #6366f1;
-  opacity: 0.6;
+  opacity: 0.7;
   pointer-events-none;
   animation: scanline 3.5s linear infinite;
+  z-index: 10;
 }
 
 @keyframes scanline {
   0% { top: 0%; }
   100% { top: 100%; }
 }
+
+/* HUD 코너 브래킷 (조준경 느낌) */
+.hud-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: rgba(99, 102, 241, 0.8);
+  border-style: solid;
+  pointer-events-none;
+  z-index: 15;
+}
+.hud-corner-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+.hud-corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+.hud-corner-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+.hud-corner-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
 
 /* 카메라 플래시 효과 */
 .capture-flash-overlay {
@@ -176,7 +304,7 @@ body {
 
 @keyframes flashAnim {
   0% { opacity: 0; }
-  15% { opacity: 0.95; }
+  20% { opacity: 0.95; }
   100% { opacity: 0; }
 }
 
@@ -215,7 +343,7 @@ body {
 /* 프로그레스 바 */
 .progress-container {
   width: 100%;
-  background: rgba(55, 65, 81, 0.5);
+  background: rgba(51, 65, 85, 0.5);
   height: 8px;
   border-radius: 9999px;
   overflow: hidden;
@@ -238,7 +366,7 @@ body {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.65rem 1.15rem;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   border-radius: 10px;
   border: none;
@@ -272,14 +400,141 @@ body {
 }
 
 .btn-secondary {
-  background: rgba(31, 41, 55, 0.8);
+  background: rgba(30, 41, 59, 0.8);
   color: var(--text-main);
   border: 1px solid var(--border-color);
 }
 
 .btn-secondary:hover {
-  background: rgba(55, 65, 81, 0.8);
+  background: rgba(51, 65, 85, 0.8);
   border-color: rgba(99, 102, 241, 0.4);
+}
+
+/* 20-20-20 타이머 원형 UI */
+.timer-ring-wrapper {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto;
+}
+
+.timer-svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.timer-bg-circle {
+  fill: none;
+  stroke: rgba(51, 65, 85, 0.4);
+  stroke-width: 8;
+}
+
+.timer-progress-circle {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 377;
+  stroke-dashoffset: 60;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.timer-center-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-time-display {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-family: monospace;
+  color: #fff;
+}
+
+.timer-sub-text {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+/* 스트레칭 카드 UI */
+.stretch-box {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.85rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.stretch-icon {
+  font-size: 1.8rem;
+  background: rgba(99, 102, 241, 0.15);
+  padding: 0.5rem;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.stretch-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #c7d2fe;
+}
+
+.stretch-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* 시계열 통계 차트 (CSS Bar/Line 시각화) */
+.chart-bars-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 140px;
+  padding-top: 1rem;
+}
+
+.chart-bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.chart-bar-pillar {
+  width: 100%;
+  max-width: 28px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #6366f1, #312e81);
+  transition: all var(--transition-normal);
+  position: relative;
+  cursor: pointer;
+}
+
+.chart-bar-pillar:hover {
+  background: linear-gradient(180deg, #818cf8, #4338ca);
+  transform: scaleY(1.05);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+}
+
+.chart-bar-pillar.today {
+  background: linear-gradient(180deg, #10b981, #065f46);
+}
+
+.chart-bar-label {
+  font-size: 0.65rem;
+  color: var(--text-dim);
 }
 
 /* 박제 갤러리 카드 */
@@ -296,7 +551,7 @@ body {
 
 .gallery-card:hover {
   border-color: rgba(99, 102, 241, 0.5);
-  background: rgba(30, 41, 59, 0.8);
+  background: rgba(30, 41, 59, 0.85);
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
@@ -351,4 +606,26 @@ body {
 .gallery-link:hover {
   text-decoration: underline;
   color: #a5b4fc;
+}
+
+/* AI 피드백 팝업 알림 토스트 */
+.feedback-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  max-width: 360px;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--color-bad);
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  z-index: 100;
+  transform: translateY(120%);
+  transition: transform var(--transition-smooth);
+}
+
+.feedback-toast.show {
+  transform: translateY(0);
 }

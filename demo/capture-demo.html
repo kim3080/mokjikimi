@@ -3,47 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>목지키미 - 자세 무너짐 감지 Canvas 캡처 데모</title>
+  <title>목지키미 - 웹 실시간 자세 모니터링 & AI 피드백 대시보드</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="mokjikimi.css">
   <link rel="stylesheet" href="../src/styles/mokjikimi.css">
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen p-6 font-sans">
-  <div class="max-w-4xl mx-auto space-y-6">
-    
-    <!-- 헤더 -->
-    <header class="flex justify-between items-center border-b border-slate-800 pb-4">
-      <div>
-        <h1 class="text-2xl font-bold text-indigo-400 flex items-center gap-2">
-          🛡️ 목지키미 (Mokjikimi)
-        </h1>
-        <p class="text-sm text-slate-400 mt-1">
-          5주차 실시간 자세 무너짐 감지 및 Canvas 자동 캡처(박제) 모듈 데모
-        </p>
-      </div>
-      <span class="bg-indigo-900/60 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-700 font-semibold">
-        AI Vision Core Logic
-      </span>
-    </header>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-12">
 
-    <!-- 메인 그리드 -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <!-- GNB 상단 내비게이션 바 -->
+  <nav class="gnb-navbar">
+    <div class="gnb-brand">
+      <div class="gnb-logo">🛡️</div>
+      <div class="gnb-title-group">
+        <h1>목지키미 (Mokjikimi)</h1>
+        <p>실시간 브라우저 AI 자세 모니터링 & 박제 피드백 서비스</p>
+      </div>
+    </div>
+
+    <!-- 우측 설정 & 유저 정보 -->
+    <div class="gnb-actions">
+      <!-- AI 페르소나 스위치 -->
+      <div class="persona-switch">
+        <button id="btnPersonaDefault" class="persona-btn active" data-persona="savage">🔥 팩폭 모드</button>
+        <button id="btnPersonaHealer" class="persona-btn" data-persona="healer">🌱 힐러 모드</button>
+      </div>
+
+      <!-- 로그인 유저 뱃지 -->
+      <div class="user-badge">
+        <div class="user-avatar">김</div>
+        <span>김재호 님</span>
+        <span class="text-xs text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-800/80">정상</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 대시보드 본문 컨테이너 -->
+  <main class="max-w-6xl mx-auto px-4 mt-6 space-y-6">
+
+    <!-- 1. 상단 핵심 KPI 요약 카드 4종 -->
+    <section class="kpi-grid">
+      <!-- KPI 1 -->
+      <div class="glass-panel kpi-card">
+        <div class="kpi-icon-wrap bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">📊</div>
+        <div class="kpi-info">
+          <span class="kpi-label">오늘의 자세 점수</span>
+          <div class="flex items-baseline gap-1.5">
+            <span id="kpiScore" class="kpi-value text-indigo-400">88</span>
+            <span class="text-xs text-emerald-400">/ 100점 (양호)</span>
+          </div>
+          <span class="kpi-sub">어제보다 +4점 상승</span>
+        </div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="glass-panel kpi-card">
+        <div class="kpi-icon-wrap bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">⏱️</div>
+        <div class="kpi-info">
+          <span class="kpi-label">누적 모니터링</span>
+          <span class="kpi-value">1시간 45분</span>
+          <span class="kpi-sub">목표 시간의 75% 달성</span>
+        </div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="glass-panel kpi-card">
+        <div class="kpi-icon-wrap bg-amber-500/15 text-amber-400 border border-amber-500/30">⚠️</div>
+        <div class="kpi-info">
+          <span class="kpi-label">자세 무너짐 감지</span>
+          <span id="kpiWarningCount" class="kpi-value text-amber-400">3회</span>
+          <span class="kpi-sub">시간당 평균 1.7회</span>
+        </div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="glass-panel kpi-card">
+        <div class="kpi-icon-wrap bg-rose-500/15 text-rose-400 border border-rose-500/30">📸</div>
+        <div class="kpi-info">
+          <span class="kpi-label">박제된 흑역사</span>
+          <span id="kpiCaptureCount" class="kpi-value text-rose-400">0장</span>
+          <span class="kpi-sub">Firebase Storage 저장</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 중앙 메인 워크스페이스: AI 비전 HUD & 20-20-20 타이머 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       
-      <!-- 좌측: 비디오 & 캔버스 화면 -->
-      <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700/80 flex flex-col space-y-4">
+      <!-- 좌측 7열: AI 비전 모니터링 HUD 뷰포트 -->
+      <div class="lg:col-span-7 glass-panel p-5 space-y-4">
         <div class="flex justify-between items-center">
-          <span class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+          <div class="flex items-center gap-2">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            실시간 모니터링 뷰
-          </span>
-          <span id="postureBadge" class="text-xs px-2.5 py-1 rounded-md font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">
+            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">실시간 AI 골격 추적 뷰</h2>
+          </div>
+          <span id="postureBadge" class="status-tag good">
             정상 자세
           </span>
         </div>
 
-        <!-- 캔버스 컨테이너 (HUD 스타일 & 플래시 레이어) -->
-        <div id="viewportContainer" class="hud-viewport good-posture relative w-full aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center">
+        <!-- 카메라 뷰포트 (HUD 디자인 요소 & 캔버스) -->
+        <div id="viewportContainer" class="hud-viewport good-posture">
           <div class="hud-scanline"></div>
+          <!-- 조준경 코너 브래킷 -->
+          <div class="hud-corner hud-corner-tl"></div>
+          <div class="hud-corner hud-corner-tr"></div>
+          <div class="hud-corner hud-corner-bl"></div>
+          <div class="hud-corner hud-corner-br"></div>
+
           <video id="webcam" autoplay playsinline muted class="hidden"></video>
           <canvas id="outputCanvas" width="640" height="360" class="w-full h-full object-cover"></canvas>
           
@@ -51,74 +117,196 @@
           <div id="flashOverlay" class="capture-flash-overlay"></div>
 
           <!-- 웹캠 미연결 안내 오버레이 -->
-          <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-400 p-4 text-center z-10">
-            <p class="text-3xl mb-2">📷</p>
-            <p class="text-sm">웹캠을 켜거나 시뮬레이션을 시작해주세요</p>
+          <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-400 p-4 text-center z-20">
+            <p class="text-4xl mb-3">📹</p>
+            <p class="text-sm font-semibold text-slate-200">웹캠이 꺼져 있습니다</p>
+            <p class="text-xs text-slate-500 mt-1">아래 [웹캠 켜기] 버튼을 눌러 측정을 시작하거나 시뮬레이션을 실행하세요.</p>
           </div>
         </div>
 
-        <!-- 경고 진행 프로그레스 바 -->
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs text-slate-400">
-            <span>자세 무너짐 지속 카운트 (3초 초과 시 자동 캡처)</span>
-            <span id="countdownText" class="font-mono text-rose-400">0.0s / 3.0s</span>
+        <!-- 실시간 비전 파라미터 칩 3종 -->
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+            <span class="text-slate-500 block text-[11px]">목 기울기 각도</span>
+            <span id="paramAngle" class="font-mono font-bold text-emerald-400 text-sm">12.4°</span>
           </div>
-          <div class="w-full bg-slate-700 h-2.5 rounded-full overflow-hidden">
-            <div id="progressBar" class="bg-rose-500 h-full w-0 transition-all duration-100"></div>
+          <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+            <span class="text-slate-500 block text-[11px]">화면과의 거리</span>
+            <span id="paramDist" class="font-mono font-bold text-indigo-400 text-sm">52 cm</span>
+          </div>
+          <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+            <span class="text-slate-500 block text-[11px]">어깨 수평도</span>
+            <span id="paramShoulder" class="font-mono font-bold text-emerald-400 text-sm">정상 수평</span>
           </div>
         </div>
 
-        <!-- 제어 버튼들 -->
-        <div class="grid grid-cols-2 gap-2 pt-2">
-          <button id="btnCamToggle" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 px-3 rounded-lg text-sm transition">
+        <!-- 3초 자세 무너짐 프로그레스 게이지 -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-400">자세 무너짐 지속 카운트다운 (3초 초과 시 자동 박제)</span>
+            <span id="countdownText" class="font-mono font-bold text-rose-400">0.0s / 3.0s</span>
+          </div>
+          <div class="progress-container">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </div>
+
+        <!-- 제어 버튼 액션 바 -->
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <button id="btnCamToggle" class="btn btn-primary">
             📹 웹캠 켜기
           </button>
-          <button id="btnManualCapture" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium py-2 px-3 rounded-lg text-sm transition">
+          <button id="btnSimulateBad" class="btn btn-danger">
+            🚨 거북목 시뮬레이션 ON
+          </button>
+          <button id="btnManualCapture" class="btn btn-secondary">
             📸 수동 박제 캡처
           </button>
         </div>
       </div>
 
-      <!-- 우측: 시뮬레이션 컨트롤 & 박제 갤러리 -->
-      <div class="flex flex-col space-y-4">
+      <!-- 우측 5열: 20-20-20 눈 휴식 타이머 & 스트레칭 가이드 -->
+      <div class="lg:col-span-5 space-y-6 flex flex-col justify-between">
         
-        <!-- 상태 시뮬레이션 카드 -->
-        <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700/80 space-y-3">
-          <h2 class="text-sm font-semibold text-slate-300">🎮 자세 무너짐 시뮬레이터</h2>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            아래 토글 버튼을 누르면 AI가 '거북목 발생'을 감지한 상황을 시뮬레이션합니다. 3초 동안 유지되면 캔버스 캡처가 자동으로 실행됩니다.
-          </p>
-          <div class="flex items-center gap-3">
-            <button id="btnSimulateBad" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-rose-950 text-rose-300 border border-rose-800 hover:bg-rose-900 transition flex items-center justify-center gap-2">
-              🚨 거북목 자세 무너짐 ON
-            </button>
+        <!-- 20-20-20 휴식 타이머 카드 -->
+        <div class="glass-panel p-5 space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+              <span>👁️</span> 20-20-20 눈 & 목 휴식 타이머
+            </h2>
+            <span class="text-[11px] text-indigo-400 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-800 font-medium">
+              20분 집중 모드
+            </span>
+          </div>
+
+          <div class="timer-ring-wrapper my-2">
+            <svg class="timer-svg" viewBox="0 0 140 140">
+              <circle class="timer-bg-circle" cx="70" cy="70" r="60"></circle>
+              <circle id="timerProgressCircle" class="timer-progress-circle" cx="70" cy="70" r="60"></circle>
+            </svg>
+            <div class="timer-center-text">
+              <span id="timerTimeText" class="timer-time-display">18:45</span>
+              <span class="timer-sub-text">휴식까지 남은 시간</span>
+            </div>
+          </div>
+
+          <div class="flex gap-2 justify-center">
+            <button id="btnTimerStart" class="btn btn-primary text-xs py-1.5 px-4">▶ 타이머 시작</button>
+            <button id="btnTimerReset" class="btn btn-secondary text-xs py-1.5 px-3">↺ 리셋</button>
           </div>
         </div>
 
-        <!-- 최근 박제 캡처 목록 -->
-        <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700/80 flex-1 flex flex-col">
-          <div class="flex justify-between items-center mb-3">
-            <h2 class="text-sm font-semibold text-slate-300">
-              📸 박제된 캡처 갤러리 (<span id="captureCount" class="text-indigo-400">0</span>)
-            </h2>
-            <button id="btnClearGallery" class="text-xs text-slate-400 hover:text-slate-200">비우기</button>
-          </div>
-          
-          <div id="galleryContainer" class="flex-1 overflow-y-auto space-y-3 max-h-[340px] pr-1">
-            <div id="emptyGallery" class="text-center py-12 text-slate-500 text-xs">
-              아직 캡처된 박제 사진이 없습니다.<br>거북목이 감지되면 이곳에 자동으로 기록됩니다.
+        <!-- 원클릭 스트레칭 가이드 카드 -->
+        <div class="glass-panel p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+            <span>🧘</span> 즉각 거북목 완화 스트레칭
+          </h2>
+          <div class="space-y-2">
+            <div class="stretch-box">
+              <div class="stretch-icon">🦒</div>
+              <div>
+                <h4 class="stretch-title">1단계: 턱 뒤로 당기기 (Chin Tuck)</h4>
+                <p class="stretch-desc">손가락으로 턱을 밀어 귀와 어깨 라인을 맞춘 뒤 5초간 유지하세요.</p>
+              </div>
+            </div>
+            <div class="stretch-box">
+              <div class="stretch-icon">🦅</div>
+              <div>
+                <h4 class="stretch-title">2단계: 견갑골 날개뼈 모으기</h4>
+                <p class="stretch-desc">가슴을 활짝 열고 양 날개뼈를 등 뒤로 꽉 조여 7초간 유지합니다.</p>
+              </div>
             </div>
           </div>
         </div>
 
       </div>
+    </section>
+
+    <!-- 3. 하단 영역: 주간 시계열 차트 & 박제 갤러리 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- 좌측 6열: 주간 자세 점수 추이 차트 (Recharts 연동 뷰) -->
+      <div class="lg:col-span-6 glass-panel p-5 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+            <span>📈</span> 최근 7일간 자세 건강 점수 추이
+          </h2>
+          <span class="text-xs text-slate-400">Recharts 연동 규격</span>
+        </div>
+        
+        <!-- CSS 기반 시계열 막대 차트 -->
+        <div class="chart-bars-wrap border-b border-slate-800 pb-2">
+          <div class="chart-bar-item">
+            <div class="chart-bar-pillar" style="height: 70%;" title="09/23 (70점)"></div>
+            <span class="chart-bar-label">09/23</span>
+          </div>
+          <div class="chart-bar-item">
+            <div class="chart-bar-pillar" style="height: 65%;" title="09/24 (65점)"></div>
+            <span class="chart-bar-label">09/24</span>
+          </div>
+          <div class="chart-bar-item">
+            <div class="chart-bar-pillar" style="height: 80%;" title="09/25 (80점)"></div>
+            <span class="chart-bar-label">09/25</span>
+          </div>
+          <div class="chart-bar-item">
+            <div class="chart-bar-pillar" style="height: 85%;" title="09/26 (85점)"></div>
+            <span class="chart-bar-label">09/26</span>
+          </div>
+          <div class="chart-bar-item">
+            <div class="chart-bar-pillar" style="height: 78%;" title="09/27 (78점)"></div>
+            <span class="chart-bar-label">09/27</span>
+          </div>
+          <div class="chart-bar-item">
+            <div class="chart-bar-pillar" style="height: 82%;" title="09/28 (82점)"></div>
+            <span class="chart-bar-label">09/28</span>
+          </div>
+          <div class="chart-bar-item">
+            <div class="chart-bar-pillar today" style="height: 88%;" title="오늘 (88점)"></div>
+            <span class="chart-bar-label font-bold text-emerald-400">오늘</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 text-right">평균 점수: 78.5점 · 주간 개선율: +12%</p>
+      </div>
+
+      <!-- 우측 6열: 박제된 캡처 갤러리 -->
+      <div class="lg:col-span-6 glass-panel p-5 space-y-3 flex flex-col">
+        <div class="flex justify-between items-center">
+          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+            <span>📸</span> 박제된 캡처 갤러리 (<span id="captureCountBadge" class="text-indigo-400">0</span>)
+          </h2>
+          <button id="btnClearGallery" class="text-xs text-slate-400 hover:text-slate-200">비우기</button>
+        </div>
+
+        <div id="galleryContainer" class="flex-1 overflow-y-auto space-y-2.5 max-h-[200px] pr-1">
+          <div id="emptyGallery" class="text-center py-10 text-slate-500 text-xs">
+            아직 캡처된 박제 사진이 없습니다.<br>거북목 자세가 3초 이상 지속되면 이곳에 자동 보관됩니다.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- AI 피드백 팝업 알림 토스트 (캡처 발생 시 팝업) -->
+  <div id="feedbackToast" class="feedback-toast">
+    <div class="flex justify-between items-start mb-1">
+      <span id="toastPersonaBadge" class="text-xs font-bold text-rose-400 flex items-center gap-1">
+        🔥 팩폭 잔소리봇의 피드백
+      </span>
+      <button id="btnCloseToast" class="text-slate-500 hover:text-slate-300 text-xs">✕</button>
     </div>
+    <p id="toastMessage" class="text-xs text-slate-200 leading-relaxed font-medium">
+      "모니터랑 키스하러 들어가는 중인가요? 거북이도 동족인 줄 알고 반가워할 각도니까 당장 턱 뒤로 당기세요!"
+    </p>
   </div>
 
-  <!-- 캡처 로직 모듈 스크립트 연결 -->
+  <!-- 통합 모듈 로직 스크립트 연결 -->
   <script type="module">
     import { captureCanvasFrame, PostureCaptureController } from '../src/vision/canvasCapture.js';
+    import { generatePostureFeedback } from '../src/services/feedbackService.js';
 
+    // DOM 요소 캐싱
     const video = document.getElementById('webcam');
     const canvas = document.getElementById('outputCanvas');
     const ctx = canvas.getContext('2d');
@@ -129,28 +317,80 @@
     const flashOverlay = document.getElementById('flashOverlay');
     const galleryContainer = document.getElementById('galleryContainer');
     const emptyGallery = document.getElementById('emptyGallery');
-    const captureCount = document.getElementById('captureCount');
+    const captureCountBadge = document.getElementById('captureCountBadge');
+    const kpiCaptureCount = document.getElementById('kpiCaptureCount');
+    const viewportContainer = document.getElementById('viewportContainer');
 
+    const paramAngle = document.getElementById('paramAngle');
+    const paramDist = document.getElementById('paramDist');
+    const paramShoulder = document.getElementById('paramShoulder');
+
+    const feedbackToast = document.getElementById('feedbackToast');
+    const toastPersonaBadge = document.getElementById('toastPersonaBadge');
+    const toastMessage = document.getElementById('toastMessage');
+    const btnCloseToast = document.getElementById('btnCloseToast');
+
+    // 상태 관리
     let isCamRunning = false;
     let isBadPostureSimulated = false;
     let capturedList = [];
+    let currentPersona = 'savage'; // 'savage' | 'healer'
 
-    const viewportContainer = document.getElementById('viewportContainer');
+    // 페르소나 버튼 토글
+    const btnPersonaDefault = document.getElementById('btnPersonaDefault');
+    const btnPersonaHealer = document.getElementById('btnPersonaHealer');
 
-    // 플래시 효과
+    btnPersonaDefault.addEventListener('click', () => {
+      currentPersona = 'savage';
+      btnPersonaDefault.classList.add('active');
+      btnPersonaHealer.classList.remove('active');
+    });
+
+    btnPersonaHealer.addEventListener('click', () => {
+      currentPersona = 'healer';
+      btnPersonaHealer.classList.add('active');
+      btnPersonaDefault.classList.remove('active');
+    });
+
+    // 토스트 알림 표시
+    const showFeedbackToast = async (neckAngle) => {
+      toastPersonaBadge.innerText = currentPersona === 'savage' ? '🔥 팩폭 잔소리봇의 피드백' : '🌱 다정한 힐러의 피드백';
+      
+      // 피드백 멘트 비동기 생성
+      const feedback = await generatePostureFeedback({
+        persona: currentPersona,
+        neckAngle: neckAngle,
+        durationSeconds: 3,
+        status: '거북목 심각 감지'
+      });
+
+      toastMessage.innerText = `"${feedback.message}"`;
+      feedbackToast.classList.add('show');
+
+      setTimeout(() => {
+        feedbackToast.classList.remove('show');
+      }, 6000);
+    };
+
+    btnCloseToast.addEventListener('click', () => {
+      feedbackToast.classList.remove('show');
+    });
+
+    // 카메라 플래시 효과
     const triggerFlash = () => {
       flashOverlay.classList.remove('active');
-      void flashOverlay.offsetWidth; // reflow
+      void flashOverlay.offsetWidth;
       flashOverlay.classList.add('active');
     };
 
-    // 갤러리에 캡처 아이템 추가
+    // 갤러리 카드 추가
     const addImageToGallery = (captureResult, metadata) => {
       triggerFlash();
       if (emptyGallery) emptyGallery.style.display = 'none';
 
       capturedList.unshift({ captureResult, metadata });
-      captureCount.innerText = capturedList.length;
+      captureCountBadge.innerText = capturedList.length;
+      kpiCaptureCount.innerText = `${capturedList.length}장`;
 
       const card = document.createElement('div');
       card.className = 'gallery-card';
@@ -161,16 +401,19 @@
             <span>${metadata.statusName}</span>
             <span class="gallery-time">${new Date(metadata.capturedAt).toLocaleTimeString()}</span>
           </div>
-          <p class="gallery-desc">지속 시간: ${metadata.durationSeconds}초 무너짐</p>
+          <p class="gallery-desc">지속 시간: ${metadata.durationSeconds}초 유지됨</p>
           <a href="${captureResult.dataUrl}" download="posture-capture-${Date.now()}.jpg" class="gallery-link">
-            📥 다운로드 (소장용)
+            📥 이미지 다운로드
           </a>
         </div>
       `;
       galleryContainer.prepend(card);
+
+      // AI 피드백 토스트 호출
+      showFeedbackToast(metadata.neckAngle || 28.5);
     };
 
-    // PostureCaptureController 초기화 (3초 유지 시 캡처, 쿨다운 10초)
+    // PostureCaptureController 초기화 (3초 유지 시 자동 캡처)
     const controller = new PostureCaptureController({
       badPostureThresholdSec: 3,
       cooldownSec: 10,
@@ -184,13 +427,13 @@
       }
     });
 
-    // 렌더 및 감지 루프
+    // 메인 비전 렌더 루프
     const renderLoop = async () => {
       if (isCamRunning) {
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       } else {
-        // 웹캠이 꺼져있을 때는 기본 가이드 격자 렌더링
-        ctx.fillStyle = '#0f172a';
+        // 대기 화면 가이드 격자 그리기
+        ctx.fillStyle = '#07090e';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.strokeStyle = '#1e293b';
         ctx.lineWidth = 1;
@@ -201,17 +444,24 @@
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
         }
         ctx.fillStyle = '#64748b';
-        ctx.font = '14px sans-serif';
+        ctx.font = '13px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Webcam Offline (시뮬레이션 모드 작동 중)', canvas.width / 2, canvas.height / 2);
+        ctx.fillText('Webcam Offline (시뮬레이션 대기 중)', canvas.width / 2, canvas.height / 2);
       }
 
-      // 자세 감지 상태 반영 및 HUD 효과 전환
+      // 자세 감지 상태에 따른 파라미터 칩 & 뷰포트 글로우 업데이트
       if (isBadPostureSimulated) {
         viewportContainer.classList.add('bad-posture');
         viewportContainer.classList.remove('good-posture');
 
-        // 시각적 경고 프레임 그리기
+        paramAngle.innerText = '28.5° (경고)';
+        paramAngle.className = 'font-mono font-bold text-rose-400 text-sm';
+        paramDist.innerText = '28 cm (밀착)';
+        paramDist.className = 'font-mono font-bold text-rose-400 text-sm';
+        paramShoulder.innerText = '비대칭 감지';
+        paramShoulder.className = 'font-mono font-bold text-rose-400 text-sm';
+
+        // 캔버스 테두리 빨간색 경고 오버레이
         ctx.strokeStyle = '#ef4444';
         ctx.lineWidth = 6;
         ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
@@ -222,21 +472,28 @@
         viewportContainer.classList.remove('bad-posture');
         viewportContainer.classList.add('good-posture');
 
+        paramAngle.innerText = '12.4° (정상)';
+        paramAngle.className = 'font-mono font-bold text-emerald-400 text-sm';
+        paramDist.innerText = '52 cm (적정)';
+        paramDist.className = 'font-mono font-bold text-indigo-400 text-sm';
+        paramShoulder.innerText = '정상 수평';
+        paramShoulder.className = 'font-mono font-bold text-emerald-400 text-sm';
+
         postureBadge.innerText = '정상 자세';
         postureBadge.className = 'status-tag good';
       }
 
-      // 프레임 업데이트 및 캡처 판별
+      // 프레임 업데이트
       await controller.updateFrame(canvas, {
         isBadPosture: isBadPostureSimulated,
         statusName: '거북목 심각 감지',
-        neckAngle: isBadPostureSimulated ? 28.5 : 12.0
+        neckAngle: isBadPostureSimulated ? 28.5 : 12.4
       });
 
       requestAnimationFrame(renderLoop);
     };
 
-    // 웹캠 켜기/끄기
+    // 웹캠 제어
     const btnCamToggle = document.getElementById('btnCamToggle');
     btnCamToggle.addEventListener('click', async () => {
       if (!isCamRunning) {
@@ -247,7 +504,7 @@
           isCamRunning = true;
           camPlaceholder.style.display = 'none';
           btnCamToggle.innerText = '⏹️ 웹캠 끄기';
-          btnCamToggle.className = 'bg-rose-700 hover:bg-rose-600 text-white font-medium py-2 px-3 rounded-lg text-sm transition';
+          btnCamToggle.className = 'btn btn-secondary';
         } catch (err) {
           alert('웹캠에 접근할 수 없습니다: ' + err.message);
         }
@@ -258,7 +515,7 @@
         isCamRunning = false;
         camPlaceholder.style.display = 'flex';
         btnCamToggle.innerText = '📹 웹캠 켜기';
-        btnCamToggle.className = 'bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 px-3 rounded-lg text-sm transition';
+        btnCamToggle.className = 'btn btn-primary';
       }
     });
 
@@ -268,26 +525,73 @@
       isBadPostureSimulated = !isBadPostureSimulated;
       if (isBadPostureSimulated) {
         btnSimulateBad.innerText = '🟢 정상 자세로 복귀';
-        btnSimulateBad.className = 'flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-emerald-950 text-emerald-300 border border-emerald-800 hover:bg-emerald-900 transition flex items-center justify-center gap-2';
+        btnSimulateBad.className = 'btn btn-primary';
       } else {
-        btnSimulateBad.innerText = '🚨 거북목 자세 무너짐 ON';
-        btnSimulateBad.className = 'flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-rose-950 text-rose-300 border border-rose-800 hover:bg-rose-900 transition flex items-center justify-center gap-2';
+        btnSimulateBad.innerText = '🚨 거북목 시뮬레이션 ON';
+        btnSimulateBad.className = 'btn btn-danger';
       }
     });
 
-    // 수동 강제 캡처
+    // 수동 캡처
     document.getElementById('btnManualCapture').addEventListener('click', async () => {
       await controller.triggerManualCapture(canvas, '수동 박제 캡처');
     });
 
     // 갤러리 비우기
     document.getElementById('btnClearGallery').addEventListener('click', () => {
-      galleryContainer.innerHTML = '<div id="emptyGallery" class="text-center py-12 text-slate-500 text-xs">아직 캡처된 박제 사진이 없습니다.<br>거북목이 감지되면 이곳에 자동으로 기록됩니다.</div>';
+      galleryContainer.innerHTML = '<div id="emptyGallery" class="text-center py-10 text-slate-500 text-xs">아직 캡처된 박제 사진이 없습니다.<br>거북목 자세가 3초 이상 지속되면 이곳에 자동 보관됩니다.</div>';
       capturedList = [];
-      captureCount.innerText = '0';
+      captureCountBadge.innerText = '0';
+      kpiCaptureCount.innerText = '0장';
     });
 
-    // 루프 시작
+    // 20-20-20 타이머 간단 시뮬레이션 카운트다운
+    let timerSeconds = 18 * 60 + 45;
+    let timerInterval = null;
+    const timerTimeText = document.getElementById('timerTimeText');
+    const timerProgressCircle = document.getElementById('timerProgressCircle');
+    const btnTimerStart = document.getElementById('btnTimerStart');
+    const btnTimerReset = document.getElementById('btnTimerReset');
+
+    const updateTimerDisplay = () => {
+      const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+      const secs = (timerSeconds % 60).toString().padStart(2, '0');
+      timerTimeText.innerText = `${mins}:${secs}`;
+      // SVG 링 원주 377 기준 오프셋 계산 (20분 = 1200초)
+      const ratio = timerSeconds / 1200;
+      const offset = 377 * (1 - ratio);
+      timerProgressCircle.style.strokeDashoffset = offset;
+    };
+
+    btnTimerStart.addEventListener('click', () => {
+      if (!timerInterval) {
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            alert('🔔 20분이 지났습니다! 창밖 먼 곳을 20초간 바라보며 눈과 목을 쉬어주세요.');
+          }
+        }, 1000);
+        btnTimerStart.innerText = '⏸ 일시정지';
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btnTimerStart.innerText = '▶ 타이머 재개';
+      }
+    });
+
+    btnTimerReset.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 20 * 60;
+      btnTimerStart.innerText = '▶ 타이머 시작';
+      updateTimerDisplay();
+    });
+
+    // 렌더 루프 가동
     renderLoop();
   </script>
 </body>
