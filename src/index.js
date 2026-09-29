@@ -30,3 +30,9 @@ export {
 export {
   generatePostureFeedback
 } from './services/feedbackService.js';
+
+// Vision & Canvas Auto-Capture Module
+export {
+  captureCanvasFrame,
+  PostureCaptureController
+} from './vision/canvasCapture.js';
