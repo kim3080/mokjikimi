@@ -5,17 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>목지키미 - 자세 무너짐 감지 Canvas 캡처 데모</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    /* 캡처 플래시 애니메이션 효과 */
-    @keyframes flashEffect {
-      0% { opacity: 0; }
-      20% { opacity: 0.9; }
-      100% { opacity: 0; }
-    }
-    .flash {
-      animation: flashEffect 0.4s ease-out;
-    }
-  </style>
+  <link rel="stylesheet" href="mokjikimi.css">
+  <link rel="stylesheet" href="../src/styles/mokjikimi.css">
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen p-6 font-sans">
   <div class="max-w-4xl mx-auto space-y-6">
@@ -50,16 +41,17 @@
           </span>
         </div>
 
-        <!-- 캔버스 컨테이너 (플래시 레이어 포함) -->
-        <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-700 flex items-center justify-center">
+        <!-- 캔버스 컨테이너 (HUD 스타일 & 플래시 레이어) -->
+        <div id="viewportContainer" class="hud-viewport good-posture relative w-full aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center">
+          <div class="hud-scanline"></div>
           <video id="webcam" autoplay playsinline muted class="hidden"></video>
           <canvas id="outputCanvas" width="640" height="360" class="w-full h-full object-cover"></canvas>
           
           <!-- 캡처 플래시 오버레이 -->
-          <div id="flashOverlay" class="absolute inset-0 bg-white pointer-events-none opacity-0"></div>
+          <div id="flashOverlay" class="capture-flash-overlay"></div>
 
           <!-- 웹캠 미연결 안내 오버레이 -->
-          <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-400 p-4 text-center">
+          <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-400 p-4 text-center z-10">
             <p class="text-3xl mb-2">📷</p>
             <p class="text-sm">웹캠을 켜거나 시뮬레이션을 시작해주세요</p>
           </div>
@@ -143,11 +135,13 @@
     let isBadPostureSimulated = false;
     let capturedList = [];
 
+    const viewportContainer = document.getElementById('viewportContainer');
+
     // 플래시 효과
     const triggerFlash = () => {
-      flashOverlay.classList.remove('flash');
+      flashOverlay.classList.remove('active');
       void flashOverlay.offsetWidth; // reflow
-      flashOverlay.classList.add('flash');
+      flashOverlay.classList.add('active');
     };
 
     // 갤러리에 캡처 아이템 추가
@@ -159,17 +153,17 @@
       captureCount.innerText = capturedList.length;
 
       const card = document.createElement('div');
-      card.className = 'bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 flex gap-3 items-center animate-fade-in';
+      card.className = 'gallery-card';
       card.innerHTML = `
-        <img src="${captureResult.dataUrl}" class="w-24 h-16 object-cover rounded-lg border border-slate-700 bg-black flex-shrink-0" />
-        <div class="flex-1 min-w-0 text-xs space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-rose-400">${metadata.statusName}</span>
-            <span class="text-slate-500 text-[10px]">${new Date(metadata.capturedAt).toLocaleTimeString()}</span>
+        <img src="${captureResult.dataUrl}" class="gallery-thumb" alt="박제 캡처" />
+        <div class="gallery-info">
+          <div class="gallery-title">
+            <span>${metadata.statusName}</span>
+            <span class="gallery-time">${new Date(metadata.capturedAt).toLocaleTimeString()}</span>
           </div>
-          <p class="text-slate-400 truncate">지속 시간: ${metadata.durationSeconds}초 무너짐</p>
-          <a href="${captureResult.dataUrl}" download="posture-capture-${Date.now()}.jpg" class="inline-block text-indigo-400 hover:underline text-[11px] font-medium">
-            📥 다운로드
+          <p class="gallery-desc">지속 시간: ${metadata.durationSeconds}초 무너짐</p>
+          <a href="${captureResult.dataUrl}" download="posture-capture-${Date.now()}.jpg" class="gallery-link">
+            📥 다운로드 (소장용)
           </a>
         </div>
       `;
@@ -212,18 +206,24 @@
         ctx.fillText('Webcam Offline (시뮬레이션 모드 작동 중)', canvas.width / 2, canvas.height / 2);
       }
 
-      // 자세 감지 상태 반영
+      // 자세 감지 상태 반영 및 HUD 효과 전환
       if (isBadPostureSimulated) {
+        viewportContainer.classList.add('bad-posture');
+        viewportContainer.classList.remove('good-posture');
+
         // 시각적 경고 프레임 그리기
         ctx.strokeStyle = '#ef4444';
         ctx.lineWidth = 6;
         ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
 
         postureBadge.innerText = '🚨 거북목 감지 중!';
-        postureBadge.className = 'text-xs px-2.5 py-1 rounded-md font-bold bg-rose-950 text-rose-300 border border-rose-800 animate-pulse';
+        postureBadge.className = 'status-tag bad';
       } else {
+        viewportContainer.classList.remove('bad-posture');
+        viewportContainer.classList.add('good-posture');
+
         postureBadge.innerText = '정상 자세';
-        postureBadge.className = 'text-xs px-2.5 py-1 rounded-md font-bold bg-emerald-950 text-emerald-300 border border-emerald-800';
+        postureBadge.className = 'status-tag good';
       }
 
       // 프레임 업데이트 및 캡처 판별
