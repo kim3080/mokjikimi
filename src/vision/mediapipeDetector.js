@@ -163,13 +163,21 @@ export class PostureAnalyzer {
 
   /**
    * 캔버스 위에 스켈레톤(골격 선) 및 주요 랜드마크 포인트를 시각적으로 그립니다.
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {HTMLCanvasElement} canvas
+   * @param {Object} analysisResult
+   * @param {boolean} [mirrored=false] - 웹캠 좌우 반전(미러 모드) 여부
    */
-  drawSkeleton(ctx, canvas, analysisResult) {
+  drawSkeleton(ctx, canvas, analysisResult, mirrored = false) {
     if (!analysisResult || !analysisResult.detected) return;
 
     const { nose, ear, leftShoulder, rightShoulder } = analysisResult.landmarks;
     const w = canvas.width;
     const h = canvas.height;
+
+    // 미러 모드 지원 좌표 매핑 함수
+    const getX = (pt) => (mirrored ? (1 - pt.x) * w : pt.x * w);
+    const getY = (pt) => pt.y * h;
 
     ctx.save();
 
@@ -186,24 +194,24 @@ export class PostureAnalyzer {
 
     // 1. 어깨선 그리기 (11 <-> 12)
     ctx.beginPath();
-    ctx.moveTo(leftShoulder.x * w, leftShoulder.y * h);
-    ctx.lineTo(rightShoulder.x * w, rightShoulder.y * h);
+    ctx.moveTo(getX(leftShoulder), getY(leftShoulder));
+    ctx.lineTo(getX(rightShoulder), getY(rightShoulder));
     ctx.stroke();
 
     // 2. 어깨 중심선에서 코(목 라인) 연결선
-    const midX = ((leftShoulder.x + rightShoulder.x) / 2) * w;
-    const midY = ((leftShoulder.y + rightShoulder.y) / 2) * h;
+    const midX = (getX(leftShoulder) + getX(rightShoulder)) / 2;
+    const midY = (getY(leftShoulder) + getY(rightShoulder)) / 2;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.moveTo(midX, midY);
-    ctx.lineTo(nose.x * w, nose.y * h);
+    ctx.lineTo(getX(nose), getY(nose));
     ctx.stroke();
     ctx.setLineDash([]);
 
     // 3. 귀-어깨 기울기 가이드선
     ctx.beginPath();
-    ctx.moveTo(ear.x * w, ear.y * h);
-    ctx.lineTo(ear.x * w, ear.y * h + 60); // 수직 기준 점선
+    ctx.moveTo(getX(ear), getY(ear));
+    ctx.lineTo(getX(ear), getY(ear) + 60); // 수직 기준 점선
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
     ctx.setLineDash([2, 4]);
     ctx.stroke();
@@ -213,7 +221,7 @@ export class PostureAnalyzer {
     const points = [nose, ear, leftShoulder, rightShoulder];
     points.forEach((pt) => {
       ctx.beginPath();
-      ctx.arc(pt.x * w, pt.y * h, 6, 0, 2 * Math.PI);
+      ctx.arc(getX(pt), getY(pt), 6, 0, 2 * Math.PI);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
       ctx.lineWidth = 2;
@@ -226,8 +234,8 @@ export class PostureAnalyzer {
     ctx.fillStyle = strokeColor;
     ctx.fillText(
       `${analysisResult.metrics.neckAngle}°`, 
-      ear.x * w + 12, 
-      ear.y * h + 5
+      getX(ear) + 12, 
+      getY(ear) + 5
     );
 
     ctx.restore();

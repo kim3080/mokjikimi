@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>목지키미 - 웹 실시간 자세 모니터링 & AI 피드백 대시보드</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="mokjikimi.css">
   <link rel="stylesheet" href="../src/styles/mokjikimi.css">
 </head>
@@ -152,15 +154,18 @@
         </div>
 
         <!-- 제어 버튼 액션 바 -->
-        <div class="grid grid-cols-3 gap-3 pt-2">
-          <button id="btnCamToggle" class="btn btn-primary">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2">
+          <button id="btnCamToggle" class="btn btn-primary text-xs py-2 px-2">
             📹 웹캠 켜기
           </button>
-          <button id="btnSimulateBad" class="btn btn-danger">
-            🚨 거북목 시뮬레이션 ON
+          <button id="btnCalibrate" class="btn btn-secondary text-xs py-2 px-2" disabled>
+            🎯 바른자세 영점 등록
           </button>
-          <button id="btnManualCapture" class="btn btn-secondary">
-            📸 수동 박제 캡처
+          <button id="btnSimulateBad" class="btn btn-danger text-xs py-2 px-2">
+            🚨 시뮬레이션 ON
+          </button>
+          <button id="btnManualCapture" class="btn btn-secondary text-xs py-2 px-2">
+            📸 수동 캡처
           </button>
         </div>
       </div>
@@ -304,6 +309,7 @@
   <!-- 통합 모듈 로직 스크립트 연결 -->
   <script type="module">
     import { captureCanvasFrame, PostureCaptureController } from '../src/vision/canvasCapture.js';
+    import { PostureAnalyzer } from '../src/vision/mediapipeDetector.js';
     import { generatePostureFeedback } from '../src/services/feedbackService.js';
 
     // DOM 요소 캐싱
@@ -319,7 +325,9 @@
     const emptyGallery = document.getElementById('emptyGallery');
     const captureCountBadge = document.getElementById('captureCountBadge');
     const kpiCaptureCount = document.getElementById('kpiCaptureCount');
+    const kpiScore = document.getElementById('kpiScore');
     const viewportContainer = document.getElementById('viewportContainer');
+    const btnCalibrate = document.getElementById('btnCalibrate');
 
     const paramAngle = document.getElementById('paramAngle');
     const paramDist = document.getElementById('paramDist');
@@ -427,10 +435,114 @@
       }
     });
 
+    // MediaPipe & PostureAnalyzer 설정
+    const postureAnalyzer = new PostureAnalyzer();
+    let currentLandmarks = null;
+    let poseInstance = null;
+    let cameraInstance = null;
+    let lastAnalysisResult = null;
+
+    // MediaPipe Pose 초기화
+    const initPose = () => {
+      if (typeof Pose === 'undefined') {
+        console.warn('MediaPipe Pose 라이브러리가 로드되지 않았습니다.');
+        return null;
+      }
+
+      const pose = new Pose({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
+      });
+
+      pose.setOptions({
+        modelComplexity: 1,
+        smoothLandmarks: true,
+        enableSegmentation: false,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5
+      });
+
+      pose.onResults((results) => {
+        if (results.poseLandmarks && results.poseLandmarks.length > 0) {
+          currentLandmarks = results.poseLandmarks;
+          btnCalibrate.disabled = false;
+        } else {
+          currentLandmarks = null;
+        }
+      });
+
+      return pose;
+    };
+
+    // 영점(Calibration) 등록 이벤트
+    btnCalibrate.addEventListener('click', () => {
+      if (!currentLandmarks) {
+        alert('카메라 화면에 신체(얼굴 및 어깨)가 완전히 보이도록 해주세요.');
+        return;
+      }
+      const ok = postureAnalyzer.calibrate(currentLandmarks);
+      if (ok) {
+        btnCalibrate.innerText = '✅ 영점 등록 완료!';
+        btnCalibrate.className = 'btn btn-primary text-xs py-2 px-2';
+        setTimeout(() => {
+          btnCalibrate.innerText = '🎯 바른자세 영점 등록';
+          btnCalibrate.className = 'btn btn-secondary text-xs py-2 px-2';
+        }, 2000);
+      }
+    });
+
     // 메인 비전 렌더 루프
     const renderLoop = async () => {
-      if (isCamRunning) {
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      let isBadPosture = isBadPostureSimulated;
+      let statusName = '정상 자세';
+      let currentNeckAngle = 12.4;
+
+      if (isCamRunning && video.readyState >= 2) {
+        // 비디오 프레임 캔버스에 그리기 (미러링 처리: 좌우 반전)
+        ctx.save();
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        // 실시간 Pose 추적 결과가 있을 경우 분석 수행
+        if (currentLandmarks && !isBadPostureSimulated) {
+          const analysis = postureAnalyzer.analyze(currentLandmarks);
+          lastAnalysisResult = analysis;
+
+          if (analysis.detected) {
+            isBadPosture = analysis.isBadPosture;
+            statusName = analysis.statusText;
+            currentNeckAngle = analysis.metrics.neckAngle;
+
+            // 스켈레톤 및 각도 오버레이 그리기 (미러링 캔버스 좌표 대응: true)
+            postureAnalyzer.drawSkeleton(ctx, canvas, analysis, true);
+
+            // KPI 및 실시간 파라미터 칩 업데이트
+            kpiScore.innerText = analysis.score;
+            paramAngle.innerText = `${analysis.metrics.neckAngle}°`;
+            paramDist.innerText = `${Math.round(analysis.metrics.neckLengthRatio * 100)} (비율)`;
+            paramShoulder.innerText = `${analysis.metrics.shoulderTiltAngle}°`;
+
+            if (analysis.status === 'bad') {
+              viewportContainer.classList.add('bad-posture');
+              viewportContainer.classList.remove('good-posture');
+              postureBadge.innerText = `🚨 ${analysis.statusText}`;
+              postureBadge.className = 'status-tag bad';
+              paramAngle.className = 'font-mono font-bold text-rose-400 text-sm';
+            } else if (analysis.status === 'warning') {
+              viewportContainer.classList.remove('bad-posture');
+              viewportContainer.classList.add('good-posture');
+              postureBadge.innerText = `⚠️ ${analysis.statusText}`;
+              postureBadge.className = 'status-tag warning';
+              paramAngle.className = 'font-mono font-bold text-amber-400 text-sm';
+            } else {
+              viewportContainer.classList.remove('bad-posture');
+              viewportContainer.classList.add('good-posture');
+              postureBadge.innerText = '정상 자세';
+              postureBadge.className = 'status-tag good';
+              paramAngle.className = 'font-mono font-bold text-emerald-400 text-sm';
+            }
+          }
+        }
       } else {
         // 대기 화면 가이드 격자 그리기
         ctx.fillStyle = '#07090e';
@@ -446,14 +558,16 @@
         ctx.fillStyle = '#64748b';
         ctx.font = '13px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Webcam Offline (시뮬레이션 대기 중)', canvas.width / 2, canvas.height / 2);
+        ctx.fillText('Webcam Offline (웹캠을 켜거나 시뮬레이션을 실행하세요)', canvas.width / 2, canvas.height / 2);
       }
 
-      // 자세 감지 상태에 따른 파라미터 칩 & 뷰포트 글로우 업데이트
+      // 시뮬레이션 모드 강제 적용 시 파라미터 오버라이드
       if (isBadPostureSimulated) {
         viewportContainer.classList.add('bad-posture');
         viewportContainer.classList.remove('good-posture');
 
+        currentNeckAngle = 28.5;
+        statusName = '거북목 심각 감지 (시뮬레이션)';
         paramAngle.innerText = '28.5° (경고)';
         paramAngle.className = 'font-mono font-bold text-rose-400 text-sm';
         paramDist.innerText = '28 cm (밀착)';
@@ -461,33 +575,19 @@
         paramShoulder.innerText = '비대칭 감지';
         paramShoulder.className = 'font-mono font-bold text-rose-400 text-sm';
 
-        // 캔버스 테두리 빨간색 경고 오버레이
         ctx.strokeStyle = '#ef4444';
         ctx.lineWidth = 6;
         ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
 
         postureBadge.innerText = '🚨 거북목 감지 중!';
         postureBadge.className = 'status-tag bad';
-      } else {
-        viewportContainer.classList.remove('bad-posture');
-        viewportContainer.classList.add('good-posture');
-
-        paramAngle.innerText = '12.4° (정상)';
-        paramAngle.className = 'font-mono font-bold text-emerald-400 text-sm';
-        paramDist.innerText = '52 cm (적정)';
-        paramDist.className = 'font-mono font-bold text-indigo-400 text-sm';
-        paramShoulder.innerText = '정상 수평';
-        paramShoulder.className = 'font-mono font-bold text-emerald-400 text-sm';
-
-        postureBadge.innerText = '정상 자세';
-        postureBadge.className = 'status-tag good';
       }
 
-      // 프레임 업데이트
+      // 프레임 업데이트 및 3초 지속 시 자동 캡처
       await controller.updateFrame(canvas, {
-        isBadPosture: isBadPostureSimulated,
-        statusName: '거북목 심각 감지',
-        neckAngle: isBadPostureSimulated ? 28.5 : 12.4
+        isBadPosture,
+        statusName,
+        neckAngle: currentNeckAngle
       });
 
       requestAnimationFrame(renderLoop);
@@ -498,24 +598,51 @@
     btnCamToggle.addEventListener('click', async () => {
       if (!isCamRunning) {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 360 } });
+          if (!poseInstance) {
+            poseInstance = initPose();
+          }
+
+          const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { width: 640, height: 360, facingMode: 'user' } 
+          });
           video.srcObject = stream;
           await video.play();
+
+          // MediaPipe Camera Utils 사용 또는 requestVideoFrameCallback/루프 구동
+          if (typeof Camera !== 'undefined' && poseInstance) {
+            cameraInstance = new Camera(video, {
+              onFrame: async () => {
+                if (isCamRunning && poseInstance) {
+                  await poseInstance.send({ image: video });
+                }
+              },
+              width: 640,
+              height: 360
+            });
+            cameraInstance.start();
+          }
+
           isCamRunning = true;
           camPlaceholder.style.display = 'none';
           btnCamToggle.innerText = '⏹️ 웹캠 끄기';
-          btnCamToggle.className = 'btn btn-secondary';
+          btnCamToggle.className = 'btn btn-secondary text-xs py-2 px-2';
         } catch (err) {
           alert('웹캠에 접근할 수 없습니다: ' + err.message);
         }
       } else {
+        if (cameraInstance) {
+          try { cameraInstance.stop(); } catch (e) {}
+          cameraInstance = null;
+        }
         const stream = video.srcObject;
         if (stream) stream.getTracks().forEach(t => t.stop());
         video.srcObject = null;
         isCamRunning = false;
+        currentLandmarks = null;
+        btnCalibrate.disabled = true;
         camPlaceholder.style.display = 'flex';
         btnCamToggle.innerText = '📹 웹캠 켜기';
-        btnCamToggle.className = 'btn btn-primary';
+        btnCamToggle.className = 'btn btn-primary text-xs py-2 px-2';
       }
     });
 
@@ -524,11 +651,11 @@
     btnSimulateBad.addEventListener('click', () => {
       isBadPostureSimulated = !isBadPostureSimulated;
       if (isBadPostureSimulated) {
-        btnSimulateBad.innerText = '🟢 정상 자세로 복귀';
-        btnSimulateBad.className = 'btn btn-primary';
+        btnSimulateBad.innerText = '🟢 시뮬 해제';
+        btnSimulateBad.className = 'btn btn-primary text-xs py-2 px-2';
       } else {
-        btnSimulateBad.innerText = '🚨 거북목 시뮬레이션 ON';
-        btnSimulateBad.className = 'btn btn-danger';
+        btnSimulateBad.innerText = '🚨 시뮬레이션 ON';
+        btnSimulateBad.className = 'btn btn-danger text-xs py-2 px-2';
       }
     });
 
