@@ -7,12 +7,13 @@
     "build": "next build",
     "start": "next start --port 3847 --hostname 0.0.0.0",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/mokjikimi.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/mokjikimi.test.ts src/lib/accounts.test.ts src/lib/firebase-public.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "firebase": "^13.2.0",
     "lucide-react": "^1.70.0",
     "next": "16.4.6",
     "next-themes": "^0.4.6",

@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect } from "react"
 import { usePathname } from "next/navigation"
 import {
   BookOpen,
@@ -10,7 +11,10 @@ import {
   Settings,
   Timer,
 } from "lucide-react"
+import { LoginScreen } from "@/components/login-screen"
+import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
+import { signOut, useSession, watchGoogleSession } from "@/lib/session"
 import { useMokjikimi } from "@/lib/store"
 import { cn } from "cn"
 
@@ -24,7 +28,27 @@ const NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const session = useSession()
   const { warning } = useMokjikimi()
+
+  useEffect(() => watchGoogleSession(), [])
+
+  if (!session.ready) {
+    return (
+      <main className="grid min-h-dvh place-items-center">
+        <p className="font-heading text-2xl font-semibold">목지킴이</p>
+      </main>
+    )
+  }
+
+  if (!session.user) {
+    return (
+      <>
+        <LoginScreen />
+        <Toaster position="top-center" />
+      </>
+    )
+  }
 
   return (
     <div className="min-h-dvh">
@@ -53,14 +77,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Settings className="size-4" />
             설정
           </Link>
-          <p className="mt-auto pt-8 text-xs leading-5 text-muted-foreground">
-            기록은 이 브라우저에만 남습니다. 참고용 습관 도구입니다.
-          </p>
+          <div className="mt-auto pt-8">
+            <p className="text-sm font-medium">{session.user.name}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{session.user.email}</p>
+            {session.user.provider === "google" ? (
+              <p className="mt-1 text-xs text-muted-foreground">Google · Firestore</p>
+            ) : null}
+            <Button type="button" variant="outline" className="mt-3 h-9! w-full" data-testid="logout" onClick={() => void signOut()}>
+              로그아웃
+            </Button>
+            <p className="mt-4 text-xs leading-5 text-muted-foreground">
+              계정과 기록은 이 브라우저에만 남습니다.
+            </p>
+          </div>
         </aside>
         <div className="flex min-w-0 flex-col">
           <header className="flex items-center justify-between px-4 pt-4 md:hidden">
             <Brand compact />
             <span className="flex items-center gap-2">
+              <button type="button" className="text-sm font-medium text-primary" data-testid="logout-mobile" onClick={() => void signOut()}>
+                로그아웃
+              </button>
               <Link href="/me" className="text-sm font-medium text-primary">
                 설정
               </Link>

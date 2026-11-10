@@ -8,6 +8,8 @@ import {
   type Action,
   type State,
 } from "@/lib/mokjikimi"
+import { scheduleCloudPush } from "@/lib/cloud-sync"
+import { currentUserId, subscribeSession } from "@/lib/session"
 
 const KEY = "mokjikimi.v1"
 
@@ -19,29 +21,40 @@ export type Snapshot = {
 const SERVER_SNAPSHOT: Snapshot = { state: initialState(), warning: null }
 
 let snapshot: Snapshot = SERVER_SNAPSHOT
-let loaded = false
+let loadedFor: string | null | undefined
 const listeners = new Set<() => void>()
 
 function emit() {
   for (const listener of listeners) listener()
 }
 
+function storageKey(userId: string) {
+  return `${KEY}:${userId}`
+}
+
 function persist(state: State) {
+  const userId = currentUserId()
+  if (!userId) return "로그인한 뒤에 기록을 저장할 수 있습니다."
   try {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    localStorage.setItem(storageKey(userId), JSON.stringify(state))
     return null
   } catch {
     return "이 브라우저에 기록을 저장하지 못했습니다. 저장 공간이 가득 찼을 수 있습니다."
   }
 }
 
-function ensureLoaded() {
-  if (loaded || typeof window === "undefined") return
-  loaded = true
+function load(userId: string | null) {
+  loadedFor = userId
+  if (!userId || typeof window === "undefined") {
+    snapshot = SERVER_SNAPSHOT
+    return
+  }
   try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return
-    snapshot = { state: sanitize(JSON.parse(raw)), warning: null }
+    const raw = localStorage.getItem(storageKey(userId))
+    snapshot = {
+      state: raw ? sanitize(JSON.parse(raw)) : initialState(),
+      warning: null,
+    }
   } catch {
     snapshot = {
       state: initialState(),
@@ -51,7 +64,8 @@ function ensureLoaded() {
 }
 
 function getSnapshot() {
-  ensureLoaded()
+  const userId = currentUserId()
+  if (loadedFor !== userId) load(userId)
   return snapshot
 }
 
@@ -60,12 +74,40 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
+subscribeSession(() => {
+  loadedFor = undefined
+  emit()
+})
+
 export function dispatch(action: Action) {
-  ensureLoaded()
+  const userId = currentUserId()
+  if (loadedFor !== userId) load(userId)
   const next = reduce(snapshot.state, action)
   if (next === snapshot.state) return
   const warning = persist(next)
   snapshot = { state: next, warning }
+  emit()
+  scheduleCloudPush(next)
+}
+
+export function currentState() {
+  const userId = currentUserId()
+  if (loadedFor !== userId) load(userId)
+  return snapshot.state
+}
+
+export function replaceSavedState(state: State) {
+  const userId = currentUserId()
+  if (!userId) return
+  const next = sanitize(state)
+  snapshot = { state: next, warning: persist(next) }
+  loadedFor = userId
+  emit()
+}
+
+export function noteWarning(message: string) {
+  if (snapshot.warning === message) return
+  snapshot = { ...snapshot, warning: message }
   emit()
 }
 
