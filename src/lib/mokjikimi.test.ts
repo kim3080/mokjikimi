@@ -8,9 +8,11 @@ import {
   reduce,
   sanitize,
   seoulDate,
+  goalStatus,
   streak,
   timerView,
   todayRoutineCount,
+  weekDates,
 } from "./mokjikimi.ts"
 
 const NOON_KST = Date.parse("2026-11-10T03:00:00.000Z")
@@ -89,6 +91,47 @@ describe("records", () => {
     assert.equal(state.session.accumulatedMs, 0)
     assert.equal(state.entries.length, 1)
     assert.equal(state.entries[0]?.pain, null)
+  })
+})
+
+describe("weeks 2 to 8", () => {
+  it("starts the week on Monday", () => {
+    assert.deepEqual(weekDates("2026-11-10"), [
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-14",
+      "2026-11-15",
+    ])
+  })
+
+  it("keeps older saves and fills the new fields", () => {
+    const state = sanitize({
+      settings: { breakMinutes: 25 },
+      entries: [],
+    })
+    assert.equal(state.settings.breakMinutes, 25)
+    assert.equal(state.profile.dailyGoal, 2)
+    assert.equal(state.profile.sound, true)
+    assert.deepEqual(state.favorites, [])
+    assert.deepEqual(state.desk, [])
+  })
+
+  it("stores a clipped name, a goal, and a desk item", () => {
+    let state = reduce(initialState(), {
+      type: "setProfile",
+      profile: { name: "가나다라마바사아자차카타파하", dailyGoal: 1, screenHours: 8, sound: false },
+    })
+    assert.equal(state.profile.name, "가나다라마바사아자차카타")
+    assert.equal(state.profile.sound, false)
+    state = reduce(state, { type: "toggleFavorite", id: "tuck" })
+    state = reduce(state, { type: "toggleFavorite", id: "missing" })
+    state = reduce(state, { type: "toggleDesk", id: "screen" })
+    assert.deepEqual(state.favorites, ["tuck"])
+    assert.deepEqual(state.desk, ["screen"])
+    assert.equal(goalStatus(1, state.profile.dailyGoal).met, true)
   })
 })
 

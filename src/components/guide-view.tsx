@@ -1,3 +1,5 @@
+import { DeskCheck } from "@/components/desk-check"
+
 const RULES = [
   {
     title: "화면 윗선은 눈높이거나 살짝 아래",
@@ -31,6 +33,7 @@ export function GuideView() {
           실습실과 노트북 앞에서 반복되는 자세를 기준으로 적었습니다. 장비 없이 바로 확인할 수 있는 것만 담았습니다.
         </p>
       </header>
+      <DeskCheck />
       <ol className="flex flex-col gap-3">
         {RULES.map((rule, index) => (
           <li key={rule.title} className="rounded-3xl bg-card p-5 ring-1 ring-foreground/10">

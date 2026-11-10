@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   NotebookPen,
   PersonStanding,
+  Settings,
   Timer,
 } from "lucide-react"
 import { Toaster } from "@/components/ui/sonner"
@@ -41,6 +42,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <NavLink key={item.href} {...item} active={pathname === item.href} />
             ))}
           </nav>
+          <Link
+            href="/me"
+            aria-current={pathname === "/me" ? "page" : undefined}
+            className={cn(
+              "mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
+              pathname === "/me" ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-muted",
+            )}
+          >
+            <Settings className="size-4" />
+            설정
+          </Link>
           <p className="mt-auto pt-8 text-xs leading-5 text-muted-foreground">
             기록은 이 브라우저에만 남습니다. 참고용 습관 도구입니다.
           </p>
@@ -48,8 +60,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex min-w-0 flex-col">
           <header className="flex items-center justify-between px-4 pt-4 md:hidden">
             <Brand compact />
-            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-              10주차
+            <span className="flex items-center gap-2">
+              <Link href="/me" className="text-sm font-medium text-primary">
+                설정
+              </Link>
+              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                10주차
+              </span>
             </span>
           </header>
           {warning ? (

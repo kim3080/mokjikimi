@@ -115,9 +115,55 @@ export type Settings = {
   breakMinutes: BreakMinutes
 }
 
+export const GOAL_OPTIONS = [1, 2, 3] as const
+export type DailyGoal = (typeof GOAL_OPTIONS)[number]
+export const SCREEN_OPTIONS = [2, 4, 6, 8] as const
+export type ScreenHours = (typeof SCREEN_OPTIONS)[number]
+export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const
+
+export const DESK = [
+  {
+    id: "screen",
+    title: "화면 윗선이 눈높이에 있다",
+    detail: "노트북은 받침대 위에 두고, 눈은 화면 상단을 살짝 내려다봅니다.",
+  },
+  {
+    id: "reach",
+    title: "화면까지 한 팔 거리다",
+    detail: "주먹을 쥐고 팔을 뻗으면 화면 앞에 닿는 거리입니다.",
+  },
+  {
+    id: "back",
+    title: "등이 등받이에 닿는다",
+    detail: "어깨뼈를 등받이에 붙이고 턱은 살짝 당깁니다.",
+  },
+  {
+    id: "feet",
+    title: "발바닥이 바닥에 닿는다",
+    detail: "발이 뜨면 의자를 낮추거나 발받침을 둡니다.",
+  },
+  {
+    id: "wrist",
+    title: "손목이 꺾이지 않는다",
+    detail: "키보드와 마우스는 팔꿈치 높이에 맞춥니다.",
+  },
+] as const
+
+export type DeskId = (typeof DESK)[number]["id"]
+
+export type Profile = {
+  name: string
+  dailyGoal: DailyGoal
+  screenHours: ScreenHours
+  sound: boolean
+}
+
 export type State = {
   settings: Settings
   session: Session
+  profile: Profile
+  favorites: string[]
+  desk: DeskId[]
   entries: Entry[]
 }
 
@@ -131,6 +177,9 @@ export type Action =
   | { type: "logCheck"; score: number; now: number }
   | { type: "logNote"; pain: PainLevel | null; note: string; now: number }
   | { type: "delete"; id: string }
+  | { type: "setProfile"; profile: Partial<Profile> }
+  | { type: "toggleFavorite"; id: string }
+  | { type: "toggleDesk"; id: string }
 
 const ENTRY_CAP = 200
 const NOTE_CAP = 200
@@ -146,6 +195,9 @@ export function initialState(): State {
       alerted: false,
     },
     entries: [],
+    profile: { name: "", dailyGoal: 2, screenHours: 4, sound: true },
+    favorites: [],
+    desk: [],
   }
 }
 
@@ -216,6 +268,27 @@ export function latestPain(entries: Entry[], date: string): PainLevel | null {
     (entry) => entry.date === date && entry.pain != null,
   )
   return found?.pain ?? null
+}
+
+export function weekDates(today: string): string[] {
+  const [year, month, day] = today.split("-").map(Number)
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay()
+  const mondayOffset = weekday === 0 ? -6 : 1 - weekday
+  return Array.from({ length: 7 }, (_, index) => addCalendarDays(today, mondayOffset + index))
+}
+
+export function goalStatus(count: number, goal: number) {
+  const safeGoal = goal < 1 ? 1 : goal
+  return {
+    count,
+    goal: safeGoal,
+    met: count >= safeGoal,
+    ratio: Math.min(1, count / safeGoal),
+  }
+}
+
+export function profileLabel(name: string): string {
+  return name.trim()
 }
 
 export function streak(entries: Entry[], today: string): number {
@@ -315,7 +388,19 @@ export function sanitize(input: unknown): State {
     settings?: { breakMinutes?: unknown }
     session?: Partial<Session>
     entries?: unknown
+    profile?: Partial<Profile>
+    favorites?: unknown
+    desk?: unknown
   }
+  const routineIds = new Set<string>(ROUTINE.map((step) => step.id))
+  const deskIds = new Set<string>(DESK.map((item) => item.id))
+  const profile = sanitizeProfile(raw.profile)
+  const favorites = Array.isArray(raw.favorites)
+    ? raw.favorites.filter((id): id is string => typeof id === "string" && routineIds.has(id))
+    : []
+  const desk = Array.isArray(raw.desk)
+    ? raw.desk.filter((id): id is DeskId => typeof id === "string" && deskIds.has(id))
+    : []
   const minutes = raw.settings?.breakMinutes
   const breakMinutes = BREAK_OPTIONS.includes(minutes as BreakMinutes)
     ? (minutes as BreakMinutes)
@@ -345,8 +430,43 @@ export function sanitize(input: unknown): State {
       accumulatedMs,
       alerted: Boolean(raw.session?.alerted),
     },
+    profile,
+    favorites: [...new Set(favorites)],
+    desk: [...new Set(desk)],
     entries,
   }
+}
+
+function clipName(value: string): string {
+  return value.replace(/[\r\n\t]/g, " ").slice(0, 12)
+}
+
+function isGoal(value: unknown): value is DailyGoal {
+  return value === 1 || value === 2 || value === 3
+}
+
+function isHours(value: unknown): value is ScreenHours {
+  return value === 2 || value === 4 || value === 6 || value === 8
+}
+
+function sanitizeProfile(input: Partial<Profile> | undefined): Profile {
+  const base = initialState().profile
+  if (!input) return base
+  return {
+    name: typeof input.name === "string" ? clipName(input.name) : base.name,
+    dailyGoal: isGoal(input.dailyGoal) ? input.dailyGoal : base.dailyGoal,
+    screenHours: isHours(input.screenHours) ? input.screenHours : base.screenHours,
+    sound: typeof input.sound === "boolean" ? input.sound : base.sound,
+  }
+}
+
+function sameProfile(left: Profile, right: Profile): boolean {
+  return (
+    left.name === right.name &&
+    left.dailyGoal === right.dailyGoal &&
+    left.screenHours === right.screenHours &&
+    left.sound === right.sound
+  )
 }
 
 function createId(now: number): string {
@@ -466,6 +586,37 @@ export function reduce(state: State, action: Action): State {
       return {
         ...state,
         entries: state.entries.filter((entry) => entry.id !== action.id),
+      }
+    }
+    case "setProfile": {
+      const next = { ...state.profile }
+      if (typeof action.profile.name === "string") next.name = clipName(action.profile.name)
+      if (isGoal(action.profile.dailyGoal)) next.dailyGoal = action.profile.dailyGoal
+      if (isHours(action.profile.screenHours)) next.screenHours = action.profile.screenHours
+      if (typeof action.profile.sound === "boolean") next.sound = action.profile.sound
+      if (sameProfile(next, state.profile)) return state
+      return { ...state, profile: next }
+    }
+    case "toggleFavorite": {
+      const known = ROUTINE.some((step) => step.id === action.id)
+      if (!known) return state
+      const has = state.favorites.includes(action.id)
+      return {
+        ...state,
+        favorites: has
+          ? state.favorites.filter((id) => id !== action.id)
+          : [...state.favorites, action.id],
+      }
+    }
+    case "toggleDesk": {
+      const known = DESK.some((item) => item.id === action.id)
+      if (!known) return state
+      const has = state.desk.includes(action.id as DeskId)
+      return {
+        ...state,
+        desk: has
+          ? state.desk.filter((id) => id !== action.id)
+          : [...state.desk, action.id as DeskId],
       }
     }
     default:

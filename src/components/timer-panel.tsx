@@ -31,10 +31,12 @@ export function TimerPanel() {
 
   useEffect(() => {
     if (!view.due || !state.session.running || state.session.alerted) return
-    chime()
-    notifyBreak()
+    if (state.profile.sound) {
+      chime()
+      notifyBreak()
+    }
     dispatch({ type: "markAlerted" })
-  }, [view.due, state.session.running, state.session.alerted])
+  }, [view.due, state.session.running, state.session.alerted, state.profile.sound])
 
   const radius = 86
   const circumference = 2 * Math.PI * radius

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { formatClock, PAIN_LABELS, ROUTINE, type PainLevel } from "@/lib/mokjikimi"
 import { chime } from "@/lib/sound"
-import { dispatch } from "@/lib/store"
+import { dispatch, useMokjikimi } from "@/lib/store"
 
 export function RoutinePlayer() {
   const router = useRouter()
@@ -17,7 +17,9 @@ export function RoutinePlayer() {
   const [running, setRunning] = useState(false)
   const [endsAt, setEndsAt] = useState<number | null>(null)
   const [done, setDone] = useState(false)
+  const { state } = useMokjikimi()
   const indexRef = useRef(0)
+  const sound = state.profile.sound
 
   useEffect(() => {
     if (!running || endsAt == null) return
@@ -33,7 +35,7 @@ export function RoutinePlayer() {
         setEndsAt(null)
         setLeftMs(0)
         setDone(true)
-        chime()
+        if (sound) chime()
         return
       }
       indexRef.current = next
@@ -43,7 +45,7 @@ export function RoutinePlayer() {
       setEndsAt(Date.now() + ms)
     }, 100)
     return () => window.clearInterval(id)
-  }, [running, endsAt])
+  }, [running, endsAt, sound])
 
   const step = ROUTINE[index]
   const progress = Math.round((index / ROUTINE.length) * 100)
@@ -67,7 +69,7 @@ export function RoutinePlayer() {
       setRunning(false)
       setEndsAt(null)
       setDone(true)
-      chime()
+      if (sound) chime()
       return
     }
     indexRef.current = next

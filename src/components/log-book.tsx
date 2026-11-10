@@ -11,6 +11,7 @@ import {
   type EntryKind,
   type PainLevel,
 } from "@/lib/mokjikimi"
+import { PainChart } from "@/components/pain-chart"
 import { dispatch, useMokjikimi } from "@/lib/store"
 
 const FILTERS = [
@@ -57,6 +58,7 @@ export function LogBook() {
           루틴과 점검, 직접 적은 메모가 날짜별로 쌓입니다. 이 브라우저를 지우면 기록도 함께 사라집니다.
         </p>
       </header>
+      <PainChart />
 
       <form
         className="rounded-3xl bg-card p-5 ring-1 ring-foreground/10"

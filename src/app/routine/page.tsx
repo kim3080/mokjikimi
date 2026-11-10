@@ -1,5 +1,5 @@
-import { RoutinePlayer } from "@/components/routine-player"
+import { RoutineScreen } from "@/components/routine-screen"
 
 export default function RoutinePage() {
-  return <RoutinePlayer />
+  return <RoutineScreen />
 }

@@ -2,12 +2,16 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { buttonVariants } from "@/components/ui/button"
+import { GoalCard } from "@/components/goal-card"
 import { TimerPanel } from "@/components/timer-panel"
+import { WeekStrip } from "@/components/week-strip"
+import { buttonVariants } from "@/components/ui/button"
 import {
   greeting,
   latestPain,
   PAIN_LABELS,
+  profileLabel,
+  ROUTINE,
   seoulDate,
   seoulHour,
   streak,
@@ -51,6 +55,9 @@ export function TodayDashboard() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">{dateLabel}</p>
+          {profileLabel(state.profile.name) ? (
+            <p className="mt-2 text-sm font-medium">{profileLabel(state.profile.name)} 님</p>
+          ) : null}
           <h1 className="font-heading mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
             고개 들 시간
           </h1>
@@ -66,6 +73,26 @@ export function TodayDashboard() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <TimerPanel />
         <div className="grid gap-4">
+          {today ? <WeekStrip today={today} entries={state.entries} /> : null}
+          <GoalCard
+            count={routines}
+            goal={state.profile.dailyGoal}
+            screenHours={state.profile.screenHours}
+            ready={today != null}
+          />
+          {state.favorites.length > 0 ? (
+            <p className="text-sm leading-6 text-muted-foreground">
+              즐겨 둔 동작:{" "}
+              {state.favorites
+                .map((id) => ROUTINE.find((step) => step.id === id)?.title)
+                .filter(Boolean)
+                .join(", ")}
+              .{" "}
+              <Link href="/routine#moves" className="font-medium text-primary">
+                동작 카드
+              </Link>
+            </p>
+          ) : null}
           <div className="grid grid-cols-3 gap-3">
             <Stat label="오늘 루틴" value={`${routines}회`} />
             <Stat label="목 컨디션" value={pain == null ? "미기록" : PAIN_LABELS[pain]} />
