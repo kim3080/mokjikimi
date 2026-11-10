@@ -6,20 +6,103 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function roomPath(roomId) {
+      return /databases/$(database)/documents/rooms/$(roomId);
+    }
+
+    function memberPath(roomId) {
+      return /databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid);
+    }
+
+    function isHost(roomId) {
+      return signedIn() && get(roomPath(roomId)).data.hostId == request.auth.uid;
+    }
+
+    function isMember(roomId) {
+      return signedIn() && exists(memberPath(roomId));
+    }
+
+    function postureOk(value) {
+      return value == null || value in ["perfect", "warning", "danger"];
+    }
+
     match /rooms/{roomId} {
-      allow read, write: if signedIn();
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.hostId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 30
+        && request.resource.data.workSec is number
+        && request.resource.data.workSec >= 60
+        && request.resource.data.workSec <= 7200
+        && request.resource.data.breakSec is number
+        && request.resource.data.breakSec >= 60
+        && request.resource.data.breakSec <= 3600
+        && request.resource.data.keys().hasOnly(["name", "hostId", "workSec", "breakSec", "createdAt", "timer"])
+        && request.resource.size() < 2000;
+      allow update: if signedIn()
+        && request.resource.size() < 2000
+        && request.resource.data.hostId == resource.data.hostId
+        && (
+          resource.data.hostId == request.auth.uid
+          || (
+            isMember(roomId)
+            && request.resource.data.name == resource.data.name
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["timer", "workSec", "breakSec"])
+          )
+        );
+      allow delete: if isHost(roomId);
 
       match /members/{uid} {
-        allow read: if signedIn();
-        allow write: if signedIn() && request.auth.uid == uid;
+        allow get: if isMember(roomId) || isHost(roomId) || (signedIn() && request.auth.uid == uid);
+        allow list: if isMember(roomId) || isHost(roomId);
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && exists(roomPath(roomId))
+          && request.resource.data.nickname is string
+          && request.resource.data.nickname.size() > 0
+          && request.resource.data.nickname.size() <= 12
+          && postureOk(request.resource.data.posture)
+          && request.resource.data.keys().hasOnly(["nickname", "posture", "joinedAt", "lastSeen"])
+          && request.resource.size() < 800;
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["nickname", "posture", "lastSeen"])
+          && request.resource.data.nickname is string
+          && request.resource.data.nickname.size() <= 12
+          && postureOk(request.resource.data.posture)
+          && request.resource.size() < 800;
+        allow delete: if signedIn() && (request.auth.uid == uid || isHost(roomId));
       }
     }
 
     match /users/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.size() < 4000
+        && !("snapshotUrl" in request.resource.data)
+        && (
+          !("photoURL" in request.resource.data)
+          || request.resource.data.photoURL == null
+          || (
+            request.resource.data.photoURL is string
+            && request.resource.data.photoURL.size() < 1000
+            && !request.resource.data.photoURL.matches("data:.*")
+          )
+        );
+      allow delete: if signedIn() && request.auth.uid == uid;
 
-      match /{subcollection=**} {
-        allow read, write: if signedIn() && request.auth.uid == uid;
+      match /posture_logs/{logId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.uid == uid
+          && request.resource.size() < 1500
+          && !("snapshotUrl" in request.resource.data);
+        allow update, delete: if false;
       }
     }
   }

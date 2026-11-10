@@ -612,15 +612,7 @@ export function usePostureDetection(): UsePostureDetectionReturn {
         setIsDetecting(true);
         startDetectionLoop(landmarker);
 
-        // 최초 1.5초 후 1회 스냅샷 캡처 및 이후 10초 주기로 갱신
         if (snapshotTimerRef.current) clearInterval(snapshotTimerRef.current);
-        const initialSnapTimeout = setTimeout(() => {
-          captureSnapshot();
-          snapshotTimerRef.current = setInterval(captureSnapshot, 10000);
-        }, 1500);
-
-        // 클린업에 등록하기 위한 임시 저장
-        (stream as any)._initialSnapTimeout = initialSnapTimeout;
       }
     } catch (err: any) {
       console.error("웹캠 모니터링 시동 오류:", err);

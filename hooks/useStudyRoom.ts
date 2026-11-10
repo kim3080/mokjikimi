@@ -24,6 +24,7 @@ export function useStudyRoom(roomId: string, uid: string | null, nickname: strin
   const [error, setError] = useState<string | null>(null);
   // 로컬 시계와 서버 시계의 차이(ms). 서버 시각 ≈ Date.now() + serverOffsetMs
   const [serverOffsetMs, setServerOffsetMs] = useState(0);
+  const [joined, setJoined] = useState(false);
   const heartbeatSentAtRef = useRef<number | null>(null);
 
   const roomExists = room !== null;
@@ -53,9 +54,9 @@ export function useStudyRoom(roomId: string, uid: string | null, nickname: strin
     );
   }, [roomId, uid]);
 
-  // 2. 참가자 목록 구독 (+ 내 heartbeat 가 서버에 확정되는 순간으로 시계 오차 추정)
+  // 2. 입장한 뒤에만 참가자 목록을 구독합니다.
   useEffect(() => {
-    if (!uid) return;
+    if (!uid || !joined) return;
     const q = query(membersCol(roomId), orderBy("joinedAt", "asc"));
     return onSnapshot(
       q,
@@ -81,24 +82,31 @@ export function useStudyRoom(roomId: string, uid: string | null, nickname: strin
         setError("참가자 목록을 불러오지 못했습니다.");
       }
     );
-  }, [roomId, uid]);
+  }, [roomId, uid, joined]);
 
   // 3. 입장 → heartbeat 주기 전송 → 퇴장 시 참가자 문서 삭제
   useEffect(() => {
     if (!uid || !nickname || !roomExists) return;
     let cancelled = false;
+    setJoined(false);
 
     const beat = () => {
       heartbeatSentAtRef.current = Date.now();
       sendHeartbeat(roomId, uid).catch((err) => console.error("heartbeat 실패:", err));
     };
 
-    heartbeatSentAtRef.current = Date.now();
-    joinRoom(roomId, uid, nickname).catch((err) => {
-      console.error("스터디룸 입장 실패:", err);
-      if (!cancelled) setError("스터디룸 입장에 실패했습니다.");
-    });
-    const intervalId = setInterval(beat, HEARTBEAT_INTERVAL_MS);
+    let intervalId = 0;
+    joinRoom(roomId, uid, nickname)
+      .then(() => {
+        if (cancelled) return;
+        setJoined(true);
+        beat();
+        intervalId = window.setInterval(beat, HEARTBEAT_INTERVAL_MS);
+      })
+      .catch((err) => {
+        console.error("스터디룸 입장 실패:", err);
+        if (!cancelled) setError("스터디룸 입장에 실패했습니다.");
+      });
 
     // 탭을 닫거나 새로고침할 때도 최대한 퇴장 처리 (실패해도 lastSeen 으로 오프라인 판정)
     const handlePageHide = () => {
@@ -108,7 +116,8 @@ export function useStudyRoom(roomId: string, uid: string | null, nickname: strin
 
     return () => {
       cancelled = true;
-      clearInterval(intervalId);
+      setJoined(false);
+      if (intervalId) window.clearInterval(intervalId);
       window.removeEventListener("pagehide", handlePageHide);
       leaveRoom(roomId, uid).catch(() => {});
     };

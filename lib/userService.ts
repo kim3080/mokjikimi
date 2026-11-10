@@ -54,7 +54,6 @@ export interface PostureLog {
   score: number; // 자세 점수 (0~100)
   level: PostureLevel; // 'perfect' | 'warning' | 'danger'
   metrics: PostureMetrics;
-  snapshotUrl?: string; // 캡처 스냅샷 이미지 URL (Firebase Storage 등)
   detectedAt: Timestamp | null;
   triggerReason?: string; // 'timer_interval' | 'bad_posture_alert' | 'session_end'
 }

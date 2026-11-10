@@ -31,7 +31,7 @@ function toParticipant(member: Member, room: Room, serverNow: number, isMe: bool
     nickname: member.nickname,
     status,
     posture: status === 'away' ? null : member.posture,
-    snapshotUrl: member.snapshotUrl || undefined,
+    snapshotUrl: undefined,
   }
 }
 
@@ -64,31 +64,25 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
 
   useEffect(() => { if (isRoomReady) heading.current?.focus() }, [isRoomReady])
 
-  // [8주차] 자세 상태 및 박제 스냅샷이 변경되었을 때 Firestore 실시간 동기화
   const lastPostureRef = useRef<PostureStatus | null>(null)
-  const lastSnapshotRef = useRef<string | null>(null)
 
-  const syncPostureAndSnapshot = useCallback((posture: PostureStatus | null, snapshot: string | null) => {
+  const syncPosture = useCallback((posture: PostureStatus | null) => {
     if (!uid || !isRoomReady) return
-    if (lastPostureRef.current === posture && lastSnapshotRef.current === snapshot) return
+    if (lastPostureRef.current === posture) return
     lastPostureRef.current = posture
-    lastSnapshotRef.current = snapshot
-    updatePosture(roomId, uid, posture, snapshot ?? undefined).catch((err) =>
-      console.error('자세 및 스냅샷 동기화 실패:', err)
+    updatePosture(roomId, uid, posture).catch((err) =>
+      console.error('자세 상태 동기화 실패:', err)
     )
   }, [roomId, uid, isRoomReady])
 
   const handlePostureChange = useCallback((posture: PostureStatus | null) => {
     setLocalPosture(posture)
-    syncPostureAndSnapshot(posture, mySnapshotUrl)
-  }, [syncPostureAndSnapshot, mySnapshotUrl])
+    syncPosture(posture)
+  }, [syncPosture])
 
   const handleSnapshotChange = useCallback((url: string | null) => {
-    setMySnapshotUrl(url)
-    if (url) {
-      syncPostureAndSnapshot(localPosture, url)
-    }
-  }, [syncPostureAndSnapshot, localPosture])
+    setMySnapshotUrl(url?.startsWith('data:image/jpeg') ? url : null)
+  }, [])
 
   async function copyInviteLink() {
     try {
@@ -121,7 +115,7 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
     ? {
         ...baseMyCard,
         posture: localPosture !== null ? localPosture : baseMyCard.posture,
-        snapshotUrl: mySnapshotUrl ?? baseMyCard.snapshotUrl,
+        snapshotUrl: mySnapshotUrl?.startsWith('data:image/jpeg') ? mySnapshotUrl : undefined,
       }
     : null;
   const otherCards = others.map((m) => toParticipant(m, room, serverNow, false)).filter((p): p is ParticipantView => p !== null);
