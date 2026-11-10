@@ -69,7 +69,7 @@ export function LoginScreen() {
           data-testid="login-google"
           onClick={() => void continueWithGoogle()}
         >
-          Google로 계속
+          Google 계정에서 계속
         </Button>
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
           {google === "on"
