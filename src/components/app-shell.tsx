@@ -10,6 +10,7 @@ import {
   PersonStanding,
   Settings,
   Timer,
+  Video,
 } from "lucide-react"
 import { LoginScreen } from "@/components/login-screen"
 import { Button } from "@/components/ui/button"
@@ -20,11 +21,13 @@ import { cn } from "cn"
 
 const NAV = [
   { href: "/", label: "오늘", icon: Timer },
+  { href: "/posture", label: "자세", icon: Video },
   { href: "/routine", label: "루틴", icon: PersonStanding },
   { href: "/check", label: "점검", icon: ClipboardCheck },
   { href: "/log", label: "기록", icon: NotebookPen },
-  { href: "/guide", label: "안내", icon: BookOpen },
 ] as const
+
+const SIDE = [...NAV, { href: "/guide", label: "안내", icon: BookOpen }] as const
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -62,7 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <aside className="hidden border-r border-border/80 px-5 py-8 md:flex md:flex-col">
           <Brand />
           <nav className="mt-10 flex flex-col gap-1" aria-label="주요">
-            {NAV.map((item) => (
+            {SIDE.map((item) => (
               <NavLink key={item.href} {...item} active={pathname === item.href} />
             ))}
           </nav>

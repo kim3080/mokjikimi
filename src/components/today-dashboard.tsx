@@ -101,6 +101,7 @@ export function TodayDashboard() {
           <section className="rounded-3xl bg-card p-5 ring-1 ring-foreground/10">
             <h2 className="font-heading text-lg font-semibold">10주차 기능</h2>
             <ul className="mt-3 flex flex-col gap-2 text-sm">
+              <Feature href="/posture" title="실시간 자세" detail="웹캠으로 거북목과 무너진 어깨를 봅니다" />
               <Feature href="/routine" title="3분 목 루틴" detail="턱 당기기부터 먼 곳 보기까지 8동작" />
               <Feature href="/check" title="거북목 자가 점검" detail="다섯 문항으로 오늘의 부담을 가늠" />
               <Feature href="/log" title="하루 기록" detail="통증과 메모를 이 브라우저에 보관" />
