@@ -31,16 +31,3 @@ export function localFeedback(persona: Persona, status: BadStatus, seed: number)
   const list = LINES[persona][status]
   return list[Math.abs(Math.trunc(seed)) % list.length]
 }
-
-export function feedbackSystem(persona: Persona) {
-  if (persona === "strict") {
-    return "너는 목지킴이의 팩폭 코치다. 나쁜 자세를 짧고 직설적으로 지적한다. 반말은 쓰지 않는다. 진단이나 치료를 말하지 않는다. 한 문장, 80자 안으로."
-  }
-  return "너는 목지킴이의 다정한 힐러다. 나쁜 자세를 부드럽게 알려 주고 바로 할 수 있는 동작 하나를 제안한다. 진단이나 치료를 말하지 않는다. 한 문장, 80자 안으로."
-}
-
-export function feedbackUser(status: BadStatus) {
-  return status === "turtle"
-    ? "웹캠 앞에서 고개가 기준 자세보다 앞으로 나온 상태가 몇 초 이어졌다."
-    : "웹캠 앞에서 어깨나 허리가 기준 자세보다 무너진 상태가 몇 초 이어졌다."
-}

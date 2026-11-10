@@ -309,28 +309,11 @@ async function freeze(video: HTMLVideoElement, status: "turtle" | "slouch", pers
   ctx.scale(-1, 1)
   ctx.drawImage(video, 0, 0, width, height)
   const image = canvas.toDataURL("image/jpeg", 0.72)
-  let message = localFeedback(persona, status, now)
-  let source: "local" | "openai" = "local"
-  try {
-    const response = await fetch("/api/feedback", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ persona, status, seed: now }),
-    })
-    if (response.ok) {
-      const body = (await response.json()) as { message?: string; source?: string }
-      if (body.message) {
-        message = body.message
-        source = body.source === "openai" ? "openai" : "local"
-      }
-    }
-  } catch {
-    source = "local"
-  }
+  const message = localFeedback(persona, status, now)
   const id = crypto.randomUUID()
   await saveShot(id, image).catch(() => undefined)
   dispatchPosture({
     type: "addCapture",
-    capture: { id, at: now, date: seoulDate(now), status, persona, source, message },
+    capture: { id, at: now, date: seoulDate(now), status, persona, source: "local", message },
   })
 }
