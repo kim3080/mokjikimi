@@ -29,13 +29,13 @@ interface UsePostureDetectionReturn {
   isDetecting: boolean;
   isSlouching: boolean; // 거북목(구부정함) 최종 감지 여부
   isCalibrated: boolean;
-  snapshotUrl: string | null;
+  cameraPermission: "unknown" | "granted" | "denied";
+  cameraFeatureOn: boolean;
   error: string | null;
   startDetection: () => Promise<void>;
   stopDetection: () => void;
   toggleDetection: () => void;
   calibrate: () => boolean;
-  captureSnapshot: () => string | null;
 }
 
 export function usePostureDetection(): UsePostureDetectionReturn {
@@ -66,9 +66,8 @@ export function usePostureDetection(): UsePostureDetectionReturn {
     zDepthOffset: number;
   } | null>(null);
 
-  const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
-  const lastDangerCaptureTimeRef = useRef<number>(0);
-  const captureSnapshotRef = useRef<(() => string | null) | null>(null);
+  const [cameraPermission, setCameraPermission] = useState<"unknown" | "granted" | "denied">("unknown");
+  const [cameraFeatureOn, setCameraFeatureOn] = useState(false);
 
   // 영점 등록 함수
   const calibrate = useCallback((): boolean => {
@@ -209,17 +208,6 @@ export function usePostureDetection(): UsePostureDetectionReturn {
             // 캔버스 위에 골격 뼈대 및 어깨 수평선, 슬라우칭 필터 실시간 렌더링
             if (calculatedMetrics) {
               drawLandmarksAndFilter(ctx, canvas.width, canvas.height, currentLandmarks, calculatedMetrics);
-
-              // [8주차] 거북목/자세 붕괴(danger/warning) 실시간 감지 시 박제 스냅샷 자동 캡처 (4초 쿨다운)
-              if (calculatedMetrics.status === "danger" || calculatedMetrics.status === "warning") {
-                const now = performance.now();
-                if (now - lastDangerCaptureTimeRef.current > 4000) {
-                  lastDangerCaptureTimeRef.current = now;
-                  setTimeout(() => {
-                    captureSnapshotRef.current?.();
-                  }, 120);
-                }
-              }
             }
           } else {
             // 사람이 감지되지 않는 경우 화면 청소 및 상태 초기화
@@ -507,45 +495,27 @@ export function usePostureDetection(): UsePostureDetectionReturn {
     }
   };
 
-  // ----------------------------------------------------
-  // 6. 웹캠 장치 활성화 (카메라 온)
-  // 스냅샷 주기적 타이머 Ref
-  const snapshotTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // ----------------------------------------------------
-  // 6. 스냅샷 수동 / 자동 캡처
-  // ----------------------------------------------------
-  const captureSnapshot = useCallback((): string | null => {
-    const video = videoRef.current;
-    if (!video || video.readyState < 2) return null;
-
+  function rememberCamera(permission: "granted" | "denied", featureOn: boolean) {
+    setCameraPermission(permission);
+    setCameraFeatureOn(featureOn);
     try {
-      const snapCanvas = document.createElement("canvas");
-      snapCanvas.width = 320;
-      snapCanvas.height = 180;
-      const ctx = snapCanvas.getContext("2d");
-      if (!ctx) return null;
-
-      // 비디오 프레임 그리기
-      ctx.drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height);
-
-      // 오버레이 캔버스도 존재하면 합성
-      if (canvasRef.current && canvasRef.current.width > 0) {
-        ctx.drawImage(canvasRef.current, 0, 0, snapCanvas.width, snapCanvas.height);
-      }
-
-      const dataUrl = snapCanvas.toDataURL("image/jpeg", 0.7);
-      setSnapshotUrl(dataUrl);
-      return dataUrl;
-    } catch (e) {
-      console.warn("스냅샷 캡처 중 오류:", e);
-      return null;
+      localStorage.setItem("mokjikimi.camera.permission", permission);
+      localStorage.setItem("mokjikimi.camera.feature", featureOn ? "on" : "off");
+    } catch {
+      // 저장 공간이 없어도 이번 화면의 자세 확인은 계속됩니다.
     }
-  }, []);
+  }
 
   useEffect(() => {
-    captureSnapshotRef.current = captureSnapshot;
-  }, [captureSnapshot]);
+    try {
+      const permission = localStorage.getItem("mokjikimi.camera.permission");
+      const feature = localStorage.getItem("mokjikimi.camera.feature");
+      if (permission === "granted" || permission === "denied") setCameraPermission(permission);
+      setCameraFeatureOn(feature === "on");
+    } catch {
+      // 저장된 설정이 없으면 기본값으로 둡니다.
+    }
+  }, []);
 
   // ----------------------------------------------------
   // 7. 웹캠 장치 활성화 (카메라 온)
@@ -610,13 +580,13 @@ export function usePostureDetection(): UsePostureDetectionReturn {
         videoRef.current.setAttribute("playsinline", "true");
         await videoRef.current.play();
         setIsDetecting(true);
+        rememberCamera("granted", true);
         startDetectionLoop(landmarker);
-
-        if (snapshotTimerRef.current) clearInterval(snapshotTimerRef.current);
       }
     } catch (err: any) {
       console.error("웹캠 모니터링 시동 오류:", err);
       if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+        rememberCamera("denied", false);
         setError("카메라 권한 획득에 실패했습니다. 브라우저 주소창 왼쪽 자물쇠 아이콘에서 카메라 권한을 허용해 주세요.");
       } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
         setError("연결된 웹캠을 찾을 수 없습니다. 노트북 내장 카메라 또는 외장 웹캠 연결을 확인해 주세요.");
@@ -631,15 +601,7 @@ export function usePostureDetection(): UsePostureDetectionReturn {
   // 8. 웹캠 장치 비활성화 및 리소스 클린업 (카메라 오프)
   // ----------------------------------------------------
   const stopDetection = useCallback(() => {
-    if (snapshotTimerRef.current) {
-      clearInterval(snapshotTimerRef.current);
-      snapshotTimerRef.current = null;
-    }
-
     if (streamRef.current) {
-      const initialTimeout = (streamRef.current as any)._initialSnapTimeout;
-      if (initialTimeout) clearTimeout(initialTimeout);
-
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
@@ -659,10 +621,15 @@ export function usePostureDetection(): UsePostureDetectionReturn {
     }
 
     setIsDetecting(false);
+    setCameraFeatureOn(false);
+    try {
+      localStorage.setItem("mokjikimi.camera.feature", "off");
+    } catch {
+      // 기능을 끈 기록만 남기지 못할 뿐, 카메라는 이미 닫혔습니다.
+    }
     setLandmarks(null);
     setMetrics(null);
     setIsSlouching(false);
-    setSnapshotUrl(null);
   }, []);
 
   const toggleDetection = () => {
@@ -699,12 +666,12 @@ export function usePostureDetection(): UsePostureDetectionReturn {
     isDetecting,
     isSlouching,
     isCalibrated,
-    snapshotUrl,
+    cameraPermission,
+    cameraFeatureOn,
     error,
     startDetection,
     stopDetection,
     toggleDetection,
     calibrate,
-    captureSnapshot,
   };
 }

@@ -14,13 +14,11 @@ import {
 // 자세 상태가 이 시간 이상 유지될 때만 방에 전송 (프레임 단위 깜빡임 방지 + 쓰기 절약)
 const POSTURE_SYNC_DEBOUNCE_MS = 1000
 
-// 내 카메라 + 자세 감지. 영상은 공유하지 않고 자세 상태와 스냅샷만 상위로 전달합니다.
+// 내 카메라 + 자세 감지. 사진과 영상은 저장하지 않고 자세 상태만 방에 전달합니다.
 export function PostureCamera({
   onPostureChange,
-  onSnapshotChange,
 }: {
   onPostureChange: (posture: PostureStatus | null) => void
-  onSnapshotChange?: (snapshotUrl: string | null) => void
 }) {
   const {
     videoRef,
@@ -29,12 +27,12 @@ export function PostureCamera({
     isModelLoading,
     isDetecting,
     isSlouching,
-    snapshotUrl,
+    cameraPermission,
+    cameraFeatureOn,
     error,
     toggleDetection,
     calibrate,
     isCalibrated,
-    captureSnapshot,
   } = usePostureDetection()
   const posture = isDetecting ? (metrics?.status ?? null) : null
   const [calibratedSuccess, setCalibratedSuccess] = useState(false)
@@ -75,10 +73,6 @@ export function PostureCamera({
     const id = setTimeout(() => onPostureChange(posture), POSTURE_SYNC_DEBOUNCE_MS)
     return () => clearTimeout(id)
   }, [posture, onPostureChange])
-
-  useEffect(() => {
-    onSnapshotChange?.(snapshotUrl)
-  }, [snapshotUrl, onSnapshotChange])
 
   // 뷰 1 (실시간 웹캠) 및 뷰 2 (AI 골격 진단) 개별 활성화 상태 (독립 제어)
   const [showWebcamView, setShowWebcamView] = useState(true)
@@ -288,16 +282,6 @@ export function PostureCamera({
             </div>
           )}
 
-          {isSkeletonRunning && (
-            <button
-              type="button"
-              onClick={captureSnapshot}
-              title="자세 스냅샷 갱신"
-              className="absolute top-9 right-2.5 bg-black/60 hover:bg-black/80 text-white p-1.5 rounded-md transition-colors z-10"
-            >
-              <Icon name="camera" size={14} />
-            </button>
-          )}
         </div>
       </div>
 
@@ -307,6 +291,12 @@ export function PostureCamera({
           <p className="text-[11px] text-red-700 leading-relaxed">{error}</p>
         </div>
       )}
+      <p className="mb-3 text-[11px] text-[#5d6b62]">
+        {cameraPermission === "granted" ? "카메라 권한 허용됨" : cameraPermission === "denied" ? "카메라 권한 거부됨" : "카메라 권한을 아직 묻지 않았어요"}
+        {" · "}
+        {cameraFeatureOn || isDetecting ? "자세 확인 켜짐" : "자세 확인 꺼짐"}
+        . 사진은 저장하지 않아요.
+      </p>
 
       {/* 하단 통합 제어 바 */}
       <div className="grid grid-cols-2 gap-2 pt-1">

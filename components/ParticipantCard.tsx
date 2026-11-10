@@ -9,7 +9,6 @@ export interface ParticipantView {
   nickname: string
   status: ParticipantStatus
   posture: PostureStatus | null // null = 카메라 꺼짐
-  snapshotUrl?: string
 }
 
 const statusLabels: Record<ParticipantStatus, string> = { focus: '집중 중', break: '휴식 중', away: '자리 비움', ready: '준비 중' }
@@ -34,9 +33,7 @@ export function ParticipantCard({ participant, isMe = false }: { participant: Pa
   const avatar = avatarFor(participant.id)
   return <article className={`participant-card ${isMe ? 'my-card' : ''} ${participant.status === 'away' ? 'is-away' : ''}`}>
     <div className="participant-top"><span className={`person-badge ${isMe ? 'me-badge' : ''}`}>{isMe ? '나' : '참여자'}</span><span className={`status status-${participant.status}`}><span />{statusLabels[participant.status]}</span></div>
-    {isMe ? <div className="snapshot-area">
-      {isMe && participant.snapshotUrl?.startsWith('data:image/jpeg') ? <img src={participant.snapshotUrl} alt="내 자세 미리보기" className="snapshot-image" /> : <><Avatar kind={avatar} /><span className="snapshot-caption"><Icon name="camera" size={13} />이 기기에만 보여요</span></>}
-    </div> : <div className="sample-avatar"><Avatar kind={avatar} /></div>}
+    {isMe ? <div className="snapshot-area"><Avatar kind={avatar} /><span className="snapshot-caption"><Icon name="camera" size={13} />사진은 저장하지 않아요</span></div> : <div className="sample-avatar"><Avatar kind={avatar} /></div>}
     <h3 className="participant-name">{participant.nickname}</h3>
     <div className="posture-line"><span><Icon name="leaf" size={15} />자세 상태</span><span className={posture.className}>{posture.text}</span></div>
   </article>

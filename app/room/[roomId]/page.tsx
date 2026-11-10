@@ -31,7 +31,6 @@ function toParticipant(member: Member, room: Room, serverNow: number, isMe: bool
     nickname: member.nickname,
     status,
     posture: status === 'away' ? null : member.posture,
-    snapshotUrl: undefined,
   }
 }
 
@@ -52,7 +51,6 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
 
   // 로컬 웹캠 자세 상태 및 스냅샷 URL 실시간 연동
   const [localPosture, setLocalPosture] = useState<PostureStatus | null>(null)
-  const [mySnapshotUrl, setMySnapshotUrl] = useState<string | null>(null)
   // [8주차] Recharts 누적 자세 & 집중 통계 모달 상태
   const [showStatsModal, setShowStatsModal] = useState(false)
   // 힘들조 팀원 (박진규, 안정민) 목(Mock) 연동 시뮬레이션 상태 (React Hooks 규칙: early return 이전에 선언)
@@ -80,9 +78,6 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
     syncPosture(posture)
   }, [syncPosture])
 
-  const handleSnapshotChange = useCallback((url: string | null) => {
-    setMySnapshotUrl(url?.startsWith('data:image/jpeg') ? url : null)
-  }, [])
 
   async function copyInviteLink() {
     try {
@@ -115,7 +110,6 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
     ? {
         ...baseMyCard,
         posture: localPosture !== null ? localPosture : baseMyCard.posture,
-        snapshotUrl: mySnapshotUrl?.startsWith('data:image/jpeg') ? mySnapshotUrl : undefined,
       }
     : null;
   const otherCards = others.map((m) => toParticipant(m, room, serverNow, false)).filter((p): p is ParticipantView => p !== null);
@@ -180,7 +174,7 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
     <div className="study-grid">
       <div className="timer-column space-y-4">
         <TimerPanel room={room} remainingMs={remainingMs} serverNow={serverNow} />
-        <PostureCamera onPostureChange={handlePostureChange} onSnapshotChange={handleSnapshotChange} />
+        <PostureCamera onPostureChange={handlePostureChange} />
         <AICoachCard />
         <div className="gentle-tip"><span className="tip-icon"><Icon name="leaf" size={21} /></span><div><strong>집중하는 동안, 나도 챙겨요.</strong><p>어깨는 가볍게 펴고, 화면은 눈높이에 맞춰 보세요.</p></div><span className="tip-decoration" aria-hidden="true">✧</span></div>
       </div>
