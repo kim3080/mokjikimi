@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react"
 import { emailError, nameError, passwordError } from "@/lib/accounts"
-import { firebaseReady } from "@/lib/firebase-browser"
+import { firebaseReady, GOOGLE_LOGIN_HINT } from "@/lib/firebase-browser"
 import { signIn, signInWithGoogle, signUp } from "@/lib/session"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -69,12 +69,12 @@ export function LoginScreen() {
           data-testid="login-google"
           onClick={() => void continueWithGoogle()}
         >
-          Google로 계속
+          {GOOGLE_LOGIN_HINT} 으로 계속
         </Button>
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
           {google === "on"
-            ? "Google 계정으로 들어가면 기록이 Firestore에 저장됩니다."
-            : "Firebase 설정 전에는 이메일로 들어갑니다."}
+            ? `${GOOGLE_LOGIN_HINT} 으로 들어가면 기록이 Firestore에 저장됩니다.`
+            : `Firebase 프로젝트 계정은 ${GOOGLE_LOGIN_HINT} 입니다. 설정 전에는 이메일로 들어갑니다.`}
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button
