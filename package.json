@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3847 --hostname 0.0.0.0",
+    "dev": "next dev --port 3847 --hostname 127.0.0.1",
     "build": "next build",
-    "start": "next start --port 3847 --hostname 0.0.0.0",
+    "start": "next start --port 3847 --hostname 127.0.0.1",
     "lint": "eslint",
     "test": "node --experimental-strip-types --import ./src/lib/alias-register.mjs --test src/lib/mokjikimi.test.ts src/lib/accounts.test.ts src/lib/firebase-public.test.ts src/lib/posture.test.ts"
   },

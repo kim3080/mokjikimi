@@ -62,9 +62,14 @@ export function PostureMonitor() {
       video.srcObject = stream
       await video.play()
       const { PoseLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision")
-      const fileset = await FilesetResolver.forVisionTasks("/mediapipe/wasm")
+      const fileset = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/wasm",
+      )
       const options = {
-        baseOptions: { modelAssetPath: "/models/pose_landmarker_lite.task" },
+        baseOptions: {
+          modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+        },
         runningMode: "VIDEO" as const,
         numPoses: 1,
       }
@@ -214,7 +219,7 @@ export function PostureMonitor() {
         <p className="text-sm text-muted-foreground">3–6주차</p>
         <h1 className="font-heading mt-1 text-3xl font-semibold">실시간 자세</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          웹캠 영상은 서버로 보내지 않습니다. 나쁜 자세가 이어지면 이 기기에 사진을 남기고, 짧은 피드백을 붙입니다.
+          웹캠 영상은 서버로 보내지 않습니다. 자세 모델은 카메라를 켤 때 브라우저가 받아 오고, 나쁜 자세가 이어지면 이 기기에 사진과 짧은 피드백이 남습니다.
         </p>
       </header>
       <div className="relative overflow-hidden rounded-3xl bg-zinc-950">
