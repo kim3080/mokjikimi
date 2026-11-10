@@ -36,7 +36,7 @@ npm run dev
 
 개발 서버는 3847 포트를 사용합니다. 브라우저에서 `http://127.0.0.1:3847` 을 엽니다.
 
-Google 로그인 창은 `kim308062@gmail.com` 을 먼저 제안합니다. 로그인은 `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`가 있을 때 켜집니다. Firebase 콘솔에서 Google 로그인을 허용하고, `localhost`를 승인 도메인에 넣은 뒤 `firestore.rules`를 배포합니다.
+로그인은 `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`가 있을 때 켜집니다. Firebase 콘솔에서 Google 로그인을 허용하고, `localhost`를 승인 도메인에 넣은 뒤 `firestore.rules`를 배포합니다.
 
 ```bash
 npm test

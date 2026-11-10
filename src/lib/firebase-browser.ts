@@ -16,8 +16,6 @@ import type { PublicUser } from "@/lib/accounts"
 import { firebaseWebConfig, type FirebaseWebConfig } from "@/lib/firebase-public"
 import { sanitize, type State } from "@/lib/mokjikimi"
 
-export const GOOGLE_LOGIN_HINT = "kim308062@gmail.com"
-
 let config: FirebaseWebConfig | null = null
 let starting: Promise<FirebaseWebConfig | null> | null = null
 
@@ -70,7 +68,6 @@ export async function googleSignIn(): Promise<{ ok: true; user: PublicUser } | {
   }
   try {
     const provider = new GoogleAuthProvider()
-    provider.setCustomParameters({ login_hint: GOOGLE_LOGIN_HINT })
     const result = await signInWithPopup(getAuth(), provider)
     return { ok: true, user: googleUser(result.user) }
   } catch (error) {
