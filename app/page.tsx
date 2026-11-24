@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon'
 import { DeskIllustration } from '@/components/DeskIllustration'
 import { FirebaseSetupNotice } from '@/components/FirebaseSetupNotice'
 import { AICoachCard } from '@/components/AICoachCard'
+import { EyeRestPanel } from '@/components/EyeRestPanel'
 import { isFirebaseConfigured } from '@/lib/firebase'
 import { createRoom, parseRoomCode, roomExists, validateNickname, validateRoomCode, validateRoomName } from '@/lib/room'
 import { useAnonymousUser } from '@/hooks/useAnonymousUser'
@@ -103,7 +104,8 @@ export default function LobbyPage() {
           <div><span className="feature-icon"><Icon name="clock" /></span><div><strong>함께 도는 뽀모도로</strong><p>스터디원 모두의 타이머가 같이 흘러가요</p></div></div>
           <div><span className="feature-icon"><Icon name="leaf" /></span><div><strong>내 자세도 소중하게</strong><p>AI가 거북목을 살짝 알려드려요</p></div></div>
         </div>
-        <div style={{ marginTop: 24 }}>
+        <div style={{ marginTop: 24 }} className="space-y-4">
+          <EyeRestPanel />
           <AICoachCard />
         </div>
       </section>

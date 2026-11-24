@@ -16,6 +16,8 @@ import { useAnonymousUser } from '@/hooks/useAnonymousUser'
 import { useNickname } from '@/hooks/useNickname'
 import { useStudyRoom } from '@/hooks/useStudyRoom'
 import { useSharedTimer } from '@/hooks/useSharedTimer'
+import { EyeRestPanel } from '@/components/EyeRestPanel'
+import { savePostureSession } from '@/lib/userService'
 
 // heartbeat 가 이 시간 이상 끊긴 참가자는 목록에서 숨깁니다 (ONLINE_THRESHOLD_MS ~ 이 값 사이는 '자리 비움')
 const HIDE_AFTER_MS = 10 * 60_000
@@ -53,7 +55,7 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
   const [localPosture, setLocalPosture] = useState<PostureStatus | null>(null)
   // [8주차] Recharts 누적 자세 & 집중 통계 모달 상태
   const [showStatsModal, setShowStatsModal] = useState(false)
-  // 힘들조 팀원 (박진규, 안정민) 목(Mock) 연동 시뮬레이션 상태 (React Hooks 규칙: early return 이전에 선언)
+  // 참고한 팀원 파일과 다른 사용자로만 보여주는 데모 참여자
   const [showMockTeam, setShowMockTeam] = useState(true)
 
   useEffect(() => {
@@ -63,6 +65,25 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
   useEffect(() => { if (isRoomReady) heading.current?.focus() }, [isRoomReady])
 
   const lastPostureRef = useRef<PostureStatus | null>(null)
+
+  const sessionRef = useRef({ scoreSum: 0, samples: 0, warnings: 0 })
+
+  const recordSample = useCallback((sample: { score: number; level: PostureStatus }) => {
+    sessionRef.current.samples += 1
+    sessionRef.current.scoreSum += sample.score
+  }, [])
+
+  const finishEyeRestSession = useCallback(() => {
+    if (!uid || uid.startsWith('guest-') || uid.startsWith('demo-user-')) return
+    const current = sessionRef.current
+    const score = current.samples > 0 ? Math.round(current.scoreSum / current.samples) : 0
+    savePostureSession(uid, {
+      score,
+      durationSeconds: 20 * 60,
+      warningCount: current.warnings,
+    }).catch((err) => console.error('자세 세션 저장 실패:', err))
+    sessionRef.current = { scoreSum: 0, samples: 0, warnings: 0 }
+  }, [uid])
 
   const syncPosture = useCallback((posture: PostureStatus | null) => {
     if (!uid || !isRoomReady) return
@@ -74,6 +95,9 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
   }, [roomId, uid, isRoomReady])
 
   const handlePostureChange = useCallback((posture: PostureStatus | null) => {
+    if (posture && posture !== 'perfect' && lastPostureRef.current !== posture) {
+      sessionRef.current.warnings += 1
+    }
     setLocalPosture(posture)
     syncPosture(posture)
   }, [syncPosture])
@@ -114,21 +138,20 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
     : null;
   const otherCards = others.map((m) => toParticipant(m, room, serverNow, false)).filter((p): p is ParticipantView => p !== null);
 
-  // 팀원 목 데이터 정의
   const mockTeamMembers: ParticipantView[] = [
     {
-      id: 'mock-park-jingyu',
-      nickname: '박진규 (Frontend)',
+      id: 'demo-user-haru',
+      nickname: '하루',
       status: room.timer.status === 'running' ? (room.timer.mode === 'work' ? 'focus' : 'break') : 'ready',
       posture: 'perfect',
     },
     {
-      id: 'mock-ahn-jeongmin',
-      nickname: '안정민 (AI Vision)',
+      id: 'demo-user-doyun',
+      nickname: '도윤',
       status: room.timer.status === 'running' ? (room.timer.mode === 'work' ? 'focus' : 'break') : 'ready',
       posture: 'warning',
     },
-  ];
+  ].filter((member) => member.id !== uid && member.nickname !== nickname)
 
   const effectiveOtherCards = [
     ...otherCards,
@@ -154,9 +177,9 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
             type="button"
             className="copy-button"
             onClick={() => setShowMockTeam((prev) => !prev)}
-            title="힘들조 팀원 접속 상태 토글"
+            title="다른 참여자 데모 토글"
           >
-            👥 팀원 연동 데모 {showMockTeam ? '활성' : '숨김'}
+            👥 다른 참여자 데모 {showMockTeam ? '활성' : '숨김'}
           </button>
           <span className="meta-divider" />
           <button
@@ -174,7 +197,8 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
     <div className="study-grid">
       <div className="timer-column space-y-4">
         <TimerPanel room={room} remainingMs={remainingMs} serverNow={serverNow} />
-        <PostureCamera onPostureChange={handlePostureChange} />
+        <EyeRestPanel onSessionComplete={finishEyeRestSession} />
+        <PostureCamera onPostureChange={handlePostureChange} onSample={recordSample} />
         <AICoachCard />
         <div className="gentle-tip"><span className="tip-icon"><Icon name="leaf" size={21} /></span><div><strong>집중하는 동안, 나도 챙겨요.</strong><p>어깨는 가볍게 펴고, 화면은 눈높이에 맞춰 보세요.</p></div><span className="tip-decoration" aria-hidden="true">✧</span></div>
       </div>
@@ -184,7 +208,7 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
           <div className="flex items-center gap-2">
             {showMockTeam && (
               <span className="text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold">
-                힘들조 팀원 접속 중
+                다른 참여자 접속 중
               </span>
             )}
             <span>지금 {onlineCount}명</span>

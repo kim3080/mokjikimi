@@ -39,6 +39,7 @@ let globalLoading: boolean = true;
 let globalFirebaseOn = false;
 let globalError: string | null = null;
 let isListenerAttached = false;
+let googleLoginInFlight = false;
 const subscribers = new Set<() => void>();
 
 function notifySubscribers() {
@@ -56,6 +57,7 @@ async function backgroundSyncProfile(user: User) {
 }
 
 async function initAuthListener() {
+  if (typeof window !== "undefined" && window.location.pathname.startsWith("/auth/popup")) return;
   if (isListenerAttached) return;
   isListenerAttached = true;
 
@@ -88,14 +90,19 @@ async function initAuthListener() {
 
       if (current) {
         globalUser = current;
-        globalLoading = false;
+        if (!googleLoginInFlight || !current.isAnonymous) {
+          globalLoading = false;
+          if (!current.isAnonymous) googleLoginInFlight = false;
+        }
         notifySubscribers();
         // 프로필은 백그라운드에서 비동기 처리하여 화면 렌더링을 절대 지연시키지 않음
         backgroundSyncProfile(current);
         return;
       }
 
-      // 로그인된 사용자가 없으면 익명 로그인 시도
+      // Google 로그인이 진행 중이면 익명 로그인을 겹치지 않는다.
+      if (googleLoginInFlight) return;
+
       signInAnonymously(auth)
         .then((cred) => {
           globalUser = cred.user;
@@ -136,16 +143,18 @@ export function useAuth() {
 
   const isLoggingInRef = useRef(false);
 
-  // Google 소셜 로그인 실행
+  // Google 소셜 로그인 실행. 팝업은 클릭 직후, 화면 갱신보다 먼저 연다.
   const handleGoogleLogin = useCallback(async () => {
     if (isLoggingInRef.current) return null;
     isLoggingInRef.current = true;
+    googleLoginInFlight = true;
+    const pending = signInWithGoogle();
     globalLoading = true;
     globalError = null;
     notifySubscribers();
 
     try {
-      const result = await signInWithGoogle();
+      const result = await pending;
       globalUser = result.user;
       globalLoading = false;
       notifySubscribers();
@@ -158,11 +167,17 @@ export function useAuth() {
         notifySubscribers();
         return null;
       }
+      if (err?.code === "auth/popup-blocked") {
+        globalError = "로그인 창이 차단되었습니다. 주소창에서 팝업을 허용한 뒤 다시 눌러 주세요.";
+        notifySubscribers();
+        return null;
+      }
       console.error("Google 로그인 실패:", err);
       globalError = err?.message || "Google 로그인에 실패했습니다.";
       notifySubscribers();
       return null;
     } finally {
+      googleLoginInFlight = false;
       isLoggingInRef.current = false;
     }
   }, []);

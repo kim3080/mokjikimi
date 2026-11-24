@@ -17,8 +17,10 @@ const POSTURE_SYNC_DEBOUNCE_MS = 1000
 // 내 카메라 + 자세 감지. 사진과 영상은 저장하지 않고 자세 상태만 방에 전달합니다.
 export function PostureCamera({
   onPostureChange,
+  onSample,
 }: {
   onPostureChange: (posture: PostureStatus | null) => void
+  onSample?: (sample: { score: number; level: PostureStatus }) => void
 }) {
   const {
     videoRef,
@@ -73,6 +75,15 @@ export function PostureCamera({
     const id = setTimeout(() => onPostureChange(posture), POSTURE_SYNC_DEBOUNCE_MS)
     return () => clearTimeout(id)
   }, [posture, onPostureChange])
+
+  const lastSampleAtRef = useRef(0)
+  useEffect(() => {
+    if (!isDetecting || !metrics || !onSample) return
+    const now = Date.now()
+    if (now - lastSampleAtRef.current < 60_000) return
+    lastSampleAtRef.current = now
+    onSample({ score: Math.round(metrics.postureScore), level: metrics.status })
+  }, [isDetecting, metrics, onSample])
 
   // 뷰 1 (실시간 웹캠) 및 뷰 2 (AI 골격 진단) 개별 활성화 상태 (독립 제어)
   const [showWebcamView, setShowWebcamView] = useState(true)

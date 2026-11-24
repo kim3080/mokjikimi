@@ -19,6 +19,7 @@ export function Header() {
 
   const inRoom = mounted && pathname ? pathname.startsWith('/room') : false
   const isLoggedIn = mounted && !!user && !user.isAnonymous
+  if (pathname?.startsWith("/auth/popup")) return null
 
   return <>
     <header className="site-header">

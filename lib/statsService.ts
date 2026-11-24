@@ -27,10 +27,6 @@ export interface PostureSummaryKPI {
 
 const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
-// 기본 시뮬레이션 베이스라인 (사용자 누적 성장에 따른 점진적 개선 패턴)
-const BASE_SCORES = [74, 79, 83, 80, 88, 91, 93];
-const BASE_MINUTES = [45, 60, 50, 75, 90, 85, 100];
-const BASE_WARNINGS = [8, 6, 5, 7, 3, 2, 1];
 
 function buildStatsAndKPI(
   days: number = 7,
@@ -52,14 +48,11 @@ function buildStatsAndKPI(
 
     const displayDate = `${month}/${day} (${isToday ? "오늘" : dayName})`;
 
-    // Firestore에 실제 저장된 기록이 있으면 우선 반영
     const realData = firestoreMap.get(dateKey);
-    const scoreIndex = (days - 1 - i) % BASE_SCORES.length;
-
-    const score = realData?.avgScore ?? BASE_SCORES[scoreIndex];
-    const minutes = realData?.totalMinutes ?? BASE_MINUTES[scoreIndex];
-    const warnings = realData?.totalWarnings ?? BASE_WARNINGS[scoreIndex];
-    const sessions = realData?.sessionsCount ?? (minutes > 0 ? Math.ceil(minutes / 25) : 0);
+    const score = realData?.avgScore ?? 0;
+    const minutes = realData?.totalMinutes ?? 0;
+    const warnings = realData?.totalWarnings ?? 0;
+    const sessions = realData?.sessionsCount ?? 0;
 
     stats.push({
       date: dateKey,
@@ -77,10 +70,15 @@ function buildStatsAndKPI(
   const totalFocusMinutes = stats.reduce((acc, cur) => acc + cur.focusMinutes, 0);
   const totalWarningPrevented = stats.reduce((acc, cur) => acc + cur.warningCount, 0);
 
+  const hasMeasurement = stats.some((item) => item.avgScore > 0 || item.focusMinutes > 0 || item.sessionCount > 0);
   let postureGrade: PostureSummaryKPI["postureGrade"] = "B";
-  let adviceComment = "바른 자세를 유지하기 위한 꾸준한 노력이 필요합니다.";
+  let adviceComment = hasMeasurement
+    ? "바른 자세를 유지하기 위한 꾸준한 노력이 필요합니다."
+    : "아직 측정 기록이 없습니다. 스터디룸에서 자세 확인을 켜 두면 일별 점수가 여기에 쌓입니다.";
 
-  if (weeklyAvgScore >= 92) {
+  if (!hasMeasurement) {
+    postureGrade = "B";
+  } else if (weeklyAvgScore >= 92) {
     postureGrade = "A+";
     adviceComment = "완벽에 가까운 척추 정렬입니다! 목과 어깨의 긴장이 매우 이상적으로 관리되고 있습니다.";
   } else if (weeklyAvgScore >= 85) {
@@ -97,11 +95,18 @@ function buildStatsAndKPI(
     adviceComment = "모니터와 지나치게 가까워지는 경향이 있습니다. 의자 높이와 영점 기준점을 재점검해 보세요.";
   }
 
+  let streakDays = 0;
+  for (let index = stats.length - 1; index >= 0; index -= 1) {
+    const item = stats[index];
+    if (item.avgScore > 0 || item.sessionCount > 0) streakDays += 1;
+    else break;
+  }
+
   const kpi: PostureSummaryKPI = {
     weeklyAvgScore,
     totalFocusMinutes,
     totalWarningPrevented,
-    streakDays: 6,
+    streakDays,
     postureGrade,
     adviceComment,
   };
@@ -118,7 +123,7 @@ export function getInitialStats(days: number = 7): { stats: DailyPostureStat[]; 
 
 /**
  * 최근 N일간의 일별 자세 및 집중 통계 데이터 비동기 조회 (Recharts 차트 전용)
- * Firestore users/{uid}/daily_stats 실데이터와 기본 학습 추이 데이터를 자연스럽게 합성합니다.
+ * Firestore users/{uid}/daily_stats 에 저장된 날짜만 반영합니다.
  */
 export async function fetchDailyStats(
   uid: string,
