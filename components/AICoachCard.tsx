@@ -26,11 +26,11 @@ export function AICoachCard() {
   return (
     <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-sm space-y-4">
       {/* 헤더: 타이틀 & 페르소나 토글 */}
-      <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-neutral-100 pb-3">
+        <div className="flex items-center gap-2 min-w-[13.5rem]">
           <span className="text-xl">{persona === "harsh" ? "💥" : "🌿"}</span>
           <div>
-            <h3 className="font-bold text-neutral-800 text-sm">
+            <h3 className="font-bold text-neutral-800 text-sm whitespace-nowrap">
               AI 자세 코치 ({persona === "harsh" ? "팩폭 모드" : "힐러 모드"})
             </h3>
             <p className="text-[11px] text-neutral-400">
@@ -42,7 +42,7 @@ export function AICoachCard() {
         </div>
 
         {/* 팩폭 vs 힐러 탭 */}
-        <div className="flex items-center bg-neutral-100 p-0.5 rounded-lg text-xs font-medium">
+        <div className="flex shrink-0 items-center bg-neutral-100 p-0.5 rounded-lg text-xs font-medium whitespace-nowrap">
           <button
             type="button"
             onClick={() => handlePersonaChange("healer")}
@@ -109,7 +109,7 @@ export function AICoachCard() {
       {error && <p className="text-xs text-rose-600">⚠️ {error}</p>}
 
       {/* 시연 및 테스트 버튼 */}
-      <div className="flex items-center gap-2 pt-1">
+      <div className="flex flex-col gap-2 pt-1">
         <button
           type="button"
           onClick={() =>
@@ -120,7 +120,7 @@ export function AICoachCard() {
             })
           }
           disabled={isLoading}
-          className="flex-1 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs py-2 px-3 rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="w-full whitespace-nowrap bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs py-2 px-3 rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           🚨 불량 자세 경고 피드백
         </button>
@@ -135,7 +135,7 @@ export function AICoachCard() {
             })
           }
           disabled={isLoading}
-          className="flex-1 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs py-2 px-3 rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="w-full whitespace-nowrap bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs py-2 px-3 rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           📊 세션 완료 총평 받기
         </button>
