@@ -67,23 +67,39 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
   const lastPostureRef = useRef<PostureStatus | null>(null)
 
   const sessionRef = useRef({ scoreSum: 0, samples: 0, warnings: 0 })
+  const savedTimerVersion = useRef<number | null>(null)
 
   const recordSample = useCallback((sample: { score: number; level: PostureStatus }) => {
     sessionRef.current.samples += 1
     sessionRef.current.scoreSum += sample.score
   }, [])
 
-  const finishEyeRestSession = useCallback(() => {
+  const saveMeasuredSession = useCallback((durationSeconds: number) => {
     if (!uid || uid.startsWith('guest-') || uid.startsWith('demo-user-')) return
     const current = sessionRef.current
-    const score = current.samples > 0 ? Math.round(current.scoreSum / current.samples) : 0
+    if (current.samples === 0) {
+      sessionRef.current = { scoreSum: 0, samples: 0, warnings: 0 }
+      return
+    }
+    const score = Math.round(current.scoreSum / current.samples)
     savePostureSession(uid, {
       score,
-      durationSeconds: 20 * 60,
+      durationSeconds,
       warningCount: current.warnings,
     }).catch((err) => console.error('자세 세션 저장 실패:', err))
     sessionRef.current = { scoreSum: 0, samples: 0, warnings: 0 }
   }, [uid])
+
+  useEffect(() => {
+    if (!room || room.timer.status !== 'running' || room.timer.mode !== 'work' || remainingMs > 0) return
+    if (savedTimerVersion.current === room.timer.version) return
+    savedTimerVersion.current = room.timer.version
+    saveMeasuredSession(room.workSec)
+  }, [room, remainingMs, saveMeasuredSession])
+
+  const finishEyeRestSession = useCallback(() => {
+    saveMeasuredSession(20 * 60)
+  }, [saveMeasuredSession])
 
   const syncPosture = useCallback((posture: PostureStatus | null) => {
     if (!uid || !isRoomReady) return
@@ -161,7 +177,7 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
   const onlineCount = (myCard ? 1 : 0) + effectiveOtherCards.filter((p) => p.status !== 'away').length;
 
   return <main id="main-content" className="room-main">
-    <div className="room-breadcrumb">나의 공간 <span>/</span> 재호의 스터디룸</div>
+    <div className="room-breadcrumb">나의 공간 <span>/</span> {room.name}</div>
     <div className="room-title-row">
       <div className="min-w-0">
         <div className="room-title"><span className="room-symbol"><Icon name="book" size={24} /></span><h1 ref={heading} tabIndex={-1}>{room.name}</h1></div>

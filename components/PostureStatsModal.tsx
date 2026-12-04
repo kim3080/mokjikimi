@@ -222,7 +222,7 @@ export function PostureStatsModal({ isOpen, onClose, uid = '' }: PostureStatsMod
               <div className="flex items-baseline gap-1.5 mt-1.5">
                 <span className="text-2xl font-bold text-[#285b46]">{kpi.weeklyAvgScore}</span>
                 <span className="text-xs font-semibold text-[#8aaa71]">점</span>
-                <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded bg-[#285b46] text-white">
+                <span className={`ml-auto text-xs font-bold px-1.5 py-0.5 rounded ${kpi.postureGrade === "—" ? "bg-[#e7eee2] text-[#5f6b62]" : "bg-[#285b46] text-white"}`}>
                   {kpi.postureGrade}
                 </span>
               </div>
@@ -242,7 +242,7 @@ export function PostureStatsModal({ isOpen, onClose, uid = '' }: PostureStatsMod
             </div>
 
             <div className="p-3.5 rounded-xl bg-[#fbf6ed] border border-[#fae2c8]">
-              <span className="text-xs text-[#b46b2b] font-medium">거북목 교정 방지</span>
+              <span className="text-xs text-[#b46b2b] font-medium">거북목 경고</span>
               <div className="flex items-baseline gap-1 mt-1.5">
                 <span className="text-2xl font-bold text-[#b46b2b]">
                   {kpi.totalWarningPrevented}
@@ -315,7 +315,7 @@ export function PostureStatsModal({ isOpen, onClose, uid = '' }: PostureStatsMod
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e8ece2" />
                   <XAxis dataKey="displayDate" tick={{ fontSize: 11, fill: '#6e776e' }} />
-                  <YAxis domain={[50, 100]} tick={{ fontSize: 11, fill: '#6e776e' }} unit="점" />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#6e776e' }} unit="점" />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
@@ -420,7 +420,7 @@ export function PostureStatsModal({ isOpen, onClose, uid = '' }: PostureStatsMod
                           <span className="text-[10px] text-[#8a9488] block">{row.date}</span>
                         </td>
                         <td className="py-2 px-2 text-center font-bold text-[#285b46]">
-                          {row.avgScore}점
+                          {row.sessionCount > 0 ? `${row.avgScore}점` : "—"}
                         </td>
                         <td className="py-2 px-2 text-center text-[#4b5563]">
                           {row.focusMinutes}분
@@ -434,14 +434,16 @@ export function PostureStatsModal({ isOpen, onClose, uid = '' }: PostureStatsMod
                         <td className="py-2 px-2.5 text-center">
                           <span
                             className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              row.avgScore >= 90
+                              row.sessionCount === 0
+                                ? 'bg-[#eef2e6] text-[#6e776e]'
+                                : row.avgScore >= 90
                                 ? 'bg-[#d8f0d8] text-[#1c692b]'
                                 : row.avgScore >= 80
                                 ? 'bg-[#fef3c7] text-[#92400e]'
                                 : 'bg-[#fee2e2] text-[#b91c1c]'
                             }`}
                           >
-                            {row.avgScore >= 90 ? '최우수' : row.avgScore >= 80 ? '양호' : '주의'}
+                            {row.sessionCount === 0 ? '기록 없음' : row.avgScore >= 90 ? '최우수' : row.avgScore >= 80 ? '양호' : '주의'}
                           </span>
                         </td>
                       </tr>

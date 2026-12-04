@@ -21,6 +21,7 @@ export function TimerPanel({ room, remainingMs, serverNow }: { room: Room; remai
 
   const is25_5 = workMin === 25 && breakMin === 5
   const is50_10 = workMin === 50 && breakMin === 10
+  const isDemo = workMin === 1 && breakMin === 1
 
   async function run(action: () => Promise<unknown>) {
     if (busy) return
@@ -69,6 +70,18 @@ export function TimerPanel({ room, remainingMs, serverNow }: { room: Room; remai
           }`}
         >
           50분 · 10분
+        </button>
+        <button
+          type="button"
+          disabled={busy || isDemo}
+          onClick={() => run(() => updateTimerRhythm(room.id, 1, 1))}
+          className={`px-2.5 py-1 rounded text-xs font-semibold transition-all whitespace-nowrap ${
+            isDemo
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-white/80 text-emerald-800 hover:bg-white border border-emerald-200'
+          }`}
+        >
+          1분 시연
         </button>
       </div>
     </div>

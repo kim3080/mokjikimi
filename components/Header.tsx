@@ -19,13 +19,12 @@ export function Header() {
 
   const inRoom = mounted && pathname ? pathname.startsWith('/room') : false
   const isLoggedIn = mounted && !!user && !user.isAnonymous
-  if (pathname?.startsWith("/auth/popup")) return null
 
   return <>
     <header className="site-header">
       <div className="header-inner">
         <Link href="/" className="brand"><span className="brand-mark"><Icon name="leaf" size={24} /></span><span>목지키미<span className="brand-dot">.</span></span></Link>
-        <div className="header-context"><span className="header-divider" /><span suppressHydrationWarning>{inRoom ? '재호의 스터디룸' : '나를 위한 집중 공간'}</span></div>
+        <div className="header-context"><span className="header-divider" /><span suppressHydrationWarning>{inRoom ? '스터디룸' : '나를 위한 집중 공간'}</span></div>
         <div className="header-actions">
           <button
             type="button"

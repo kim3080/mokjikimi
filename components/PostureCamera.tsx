@@ -91,33 +91,23 @@ export function PostureCamera({
 
   // 둘 중 하나라도 켜져 있을 때만 실제 감지 루프 작동
   const handleToggleWebcam = async () => {
-    if (!showWebcamView) {
-      setShowWebcamView(true)
-      if (!isDetecting) {
-        await toggleDetection()
-      }
-    } else {
+    if (isDetecting && showWebcamView) {
       setShowWebcamView(false)
-      // 만약 스켈레톤 뷰도 꺼져 있다면 전체 감지 정지
-      if (!showSkeletonView && isDetecting) {
-        toggleDetection()
-      }
+      if (!showSkeletonView) toggleDetection()
+      return
     }
+    setShowWebcamView(true)
+    if (!isDetecting) await toggleDetection()
   }
 
   const handleToggleSkeleton = async () => {
-    if (!showSkeletonView) {
-      setShowSkeletonView(true)
-      if (!isDetecting) {
-        await toggleDetection()
-      }
-    } else {
+    if (isDetecting && showSkeletonView) {
       setShowSkeletonView(false)
-      // 만약 웹캠 뷰도 꺼져 있다면 전체 감지 정지
-      if (!showWebcamView && isDetecting) {
-        toggleDetection()
-      }
+      if (!showWebcamView) toggleDetection()
+      return
     }
+    setShowSkeletonView(true)
+    if (!isDetecting) await toggleDetection()
   }
 
   const isWebcamRunning = isDetecting && showWebcamView

@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 export function SocialLoginButton() {
   const [mounted, setMounted] = useState(false);
-  const { user, profile, isLoading, error, loginWithGoogle, logout } = useAuth();
+  const { user, profile, isLoading, loginError, loginWithGoogle, logout } = useAuth();
 
   useEffect(() => {
     setMounted(true);
@@ -22,25 +22,34 @@ export function SocialLoginButton() {
 
   // Google 소셜 계정으로 로그인된 상태
   if (user && !user.isAnonymous) {
+    const userName =
+      user.displayName ||
+      user.providerData.find((provider) => provider.displayName)?.displayName ||
+      profile?.displayName ||
+      "구글 사용자"
+    const accountId = user.email || user.uid
     return (
-      <div className="flex items-center gap-3 bg-neutral-50 border border-neutral-200 rounded-full px-3 py-1.5 shadow-sm text-sm">
+      <div className="flex items-center gap-3 bg-neutral-50 border border-neutral-200 rounded-full px-3 py-1.5 shadow-sm text-sm" title={`${userName} · ${accountId}`}>
         {user.photoURL ? (
           <img
             src={user.photoURL}
-            alt={user.displayName || "프로필"}
+            alt={userName}
             className="w-6 h-6 rounded-full object-cover border border-neutral-300"
           />
         ) : (
           <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-semibold">
-            {user.displayName?.[0] || "U"}
+            {userName[0] || "U"}
           </div>
         )}
-        <div className="flex flex-col">
-          <span className="font-medium text-neutral-800 leading-tight">
-            {user.displayName || "구글 사용자"}
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate font-medium leading-tight text-neutral-800">
+            {userName}
+          </span>
+          <span className="truncate text-[10px] leading-tight text-neutral-500">
+            {accountId}
           </span>
           {profile?.streakDays ? (
-            <span className="text-[10px] text-emerald-600 font-semibold">
+            <span className="text-[10px] font-semibold text-emerald-600">
               🔥 {profile.streakDays}일 연속 바른자세
             </span>
           ) : null}
@@ -84,9 +93,9 @@ export function SocialLoginButton() {
         </svg>
         <span>Google 계정 연동</span>
       </button>
-      {error ? (
+      {loginError ? (
         <p className="max-w-64 text-right text-[11px] text-rose-600" role="alert">
-          {error}
+          {loginError}
         </p>
       ) : null}
     </div>

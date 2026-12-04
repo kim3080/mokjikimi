@@ -10,11 +10,13 @@ const STRETCHES = [
     icon: "🦒",
     title: "1단계: 턱 뒤로 당기기 (Chin Tuck)",
     body: "손가락으로 턱을 밀어 귀와 어깨 라인을 맞춘 뒤 5초간 유지하세요.",
+    holdSeconds: 5,
   },
   {
     icon: "🦅",
     title: "2단계: 견갑골 날개뼈 모으기",
     body: "가슴을 활짝 열고 양 날개뼈를 등 뒤로 꽉 조여 7초간 유지합니다.",
+    holdSeconds: 7,
   },
 ];
 
@@ -28,6 +30,8 @@ export function EyeRestPanel({ onSessionComplete }: { onSessionComplete?: () => 
   const [seconds, setSeconds] = useState(TOTAL_SECONDS);
   const [running, setRunning] = useState(false);
   const [finishedMessage, setFinishedMessage] = useState<string | null>(null);
+  const [holdingIndex, setHoldingIndex] = useState<number | null>(null);
+  const [holdLeft, setHoldLeft] = useState(0);
   const secondsRef = useRef(TOTAL_SECONDS);
   const onCompleteRef = useRef(onSessionComplete);
 
@@ -38,11 +42,13 @@ export function EyeRestPanel({ onSessionComplete }: { onSessionComplete?: () => 
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => {
-      if (secondsRef.current > 0) {
+      if (secondsRef.current > 1) {
         secondsRef.current -= 1;
         setSeconds(secondsRef.current);
         return;
       }
+      secondsRef.current = 0;
+      setSeconds(0);
       window.clearInterval(id);
       setRunning(false);
       setFinishedMessage("20분이 지났습니다! 창밖 먼 곳을 20초간 바라보며 눈과 목을 쉬어주세요.");
@@ -50,6 +56,17 @@ export function EyeRestPanel({ onSessionComplete }: { onSessionComplete?: () => 
     }, 1000);
     return () => window.clearInterval(id);
   }, [running]);
+
+  useEffect(() => {
+    if (holdingIndex === null || holdLeft <= 0) return;
+    const id = window.setTimeout(() => setHoldLeft((left) => left - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [holdingIndex, holdLeft]);
+
+  function startHold(index: number) {
+    setHoldingIndex(index);
+    setHoldLeft(STRETCHES[index].holdSeconds);
+  }
 
   function toggle() {
     setFinishedMessage(null);
@@ -117,15 +134,26 @@ export function EyeRestPanel({ onSessionComplete }: { onSessionComplete?: () => 
           <span aria-hidden="true">🧘</span> 즉각 거북목 완화 스트레칭
         </h2>
         <div className="space-y-2">
-          {STRETCHES.map((step) => (
-            <div key={step.title} className="flex gap-3 items-center rounded-xl border border-[#e2e6db] bg-[#f8f9f5] px-3 py-3">
-              <div className="shrink-0 text-2xl bg-[#e7eee2] rounded-[10px] px-2 py-1" aria-hidden="true">{step.icon}</div>
-              <div>
-                <h3 className="text-[13px] font-bold text-[#253e30]">{step.title}</h3>
-                <p className="text-xs text-[#748077] leading-relaxed">{step.body}</p>
+          {STRETCHES.map((step, index) => {
+            const active = holdingIndex === index;
+            const done = active && holdLeft <= 0;
+            return (
+              <div key={step.title} className="flex gap-3 items-center rounded-xl border border-[#e2e6db] bg-[#f8f9f5] px-3 py-3">
+                <div className="shrink-0 text-2xl bg-[#e7eee2] rounded-[10px] px-2 py-1" aria-hidden="true">{step.icon}</div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-[13px] font-bold text-[#253e30]">{step.title}</h3>
+                  <p className="text-xs text-[#748077] leading-relaxed">{step.body}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => startHold(index)}
+                  className="shrink-0 whitespace-nowrap text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border border-[#dce3d2] bg-white text-[#285b46]"
+                >
+                  {done ? "완료" : active ? `${holdLeft}초` : `${step.holdSeconds}초 유지`}
+                </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

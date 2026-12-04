@@ -84,7 +84,7 @@ export function useStudyRoom(roomId: string, uid: string | null, nickname: strin
     );
   }, [roomId, uid, joined]);
 
-  // 3. 입장 → heartbeat 주기 전송 → 퇴장 시 참가자 문서 삭제
+  // 3. 입장 → heartbeat 주기 전송. 퇴장해도 참가자 문서는 남겨 다시 들어오면 같은 세션입니다.
   useEffect(() => {
     if (!uid || !nickname || !roomExists) return;
     let cancelled = false;
@@ -108,7 +108,7 @@ export function useStudyRoom(roomId: string, uid: string | null, nickname: strin
         if (!cancelled) setError("스터디룸 입장에 실패했습니다.");
       });
 
-    // 탭을 닫거나 새로고침할 때도 최대한 퇴장 처리 (실패해도 lastSeen 으로 오프라인 판정)
+    // 새로고침으로 페이지가 바뀔 때 자리를 지우지 않습니다. 돌아온 탭이 같은 문서를 이어 받습니다.
     const handlePageHide = () => {
       leaveRoom(roomId, uid).catch(() => {});
     };

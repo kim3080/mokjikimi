@@ -26,6 +26,52 @@ service cloud.firestore {
       return value == null || value in ["perfect", "warning", "danger"];
     }
 
+    function isDayKey(value) {
+      return value is string && value.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    function optionalCount(field) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is number
+          && request.resource.data[field] >= 0
+          && request.resource.data[field] <= 100000);
+    }
+
+    function isValidPostureSession() {
+      return request.resource.data.keys().hasOnly(["score", "durationSeconds", "warningCount", "avgNeckAngle", "date", "createdAt"])
+        && request.resource.data.score is number
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 100
+        && request.resource.data.durationSeconds is number
+        && request.resource.data.durationSeconds >= 0
+        && request.resource.data.durationSeconds <= 86400
+        && request.resource.data.warningCount is number
+        && request.resource.data.warningCount >= 0
+        && request.resource.data.warningCount <= 100000
+        && (request.resource.data.avgNeckAngle == null || request.resource.data.avgNeckAngle is number)
+        && isDayKey(request.resource.data.date)
+        && request.resource.data.createdAt == request.time
+        && request.resource.size() < 1500
+        && !("snapshotUrl" in request.resource.data);
+    }
+
+    function isValidDailyStat() {
+      return request.resource.data.keys().hasOnly(["date", "avgScore", "totalSeconds", "totalMinutes", "totalWarnings", "sessionsCount", "sampleCount", "updatedAt"])
+        && request.resource.data.keys().hasAll(["date", "avgScore"])
+        && isDayKey(request.resource.data.date)
+        && request.resource.data.avgScore is number
+        && request.resource.data.avgScore >= 0
+        && request.resource.data.avgScore <= 100
+        && optionalCount("totalSeconds")
+        && optionalCount("totalMinutes")
+        && optionalCount("totalWarnings")
+        && optionalCount("sessionsCount")
+        && optionalCount("sampleCount")
+        && (!("updatedAt" in request.resource.data) || request.resource.data.updatedAt == request.time)
+        && request.resource.size() < 1500
+        && !("snapshotUrl" in request.resource.data);
+    }
+
     match /rooms/{roomId} {
       allow get: if signedIn();
       allow list: if false;
@@ -103,6 +149,23 @@ service cloud.firestore {
           && request.resource.size() < 1500
           && !("snapshotUrl" in request.resource.data);
         allow update, delete: if false;
+      }
+
+      // 측정이 끝난 세션만 본인 문서에 추가합니다. 사진 필드는 받지 않습니다.
+      match /posture_sessions/{sessionId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid && isValidPostureSession();
+        allow update, delete: if false;
+      }
+
+      // 일별 통계는 본인만 읽고, 측정 결과로만 갱신합니다.
+      match /daily_stats/{dateId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn()
+          && request.auth.uid == uid
+          && isValidDailyStat()
+          && request.resource.data.date == dateId;
+        allow delete: if false;
       }
     }
   }
