@@ -7,9 +7,10 @@ import { Icon } from '@/components/Icon'
 import { DeskIllustration } from '@/components/DeskIllustration'
 import { FirebaseSetupNotice } from '@/components/FirebaseSetupNotice'
 import { AICoachCard } from '@/components/AICoachCard'
+import { EyeRestPanel } from '@/components/EyeRestPanel'
 import { isFirebaseConfigured } from '@/lib/firebase'
-import { createRoom, parseRoomCode, roomExists, validateNickname, validateRoomCode, validateRoomName } from '@/lib/room'
-import { useAnonymousUser } from '@/hooks/useAnonymousUser'
+import { createRoom, NICKNAME_MAX_LENGTH, parseRoomCode, roomExists, validateNickname, validateRoomCode, validateRoomName } from '@/lib/room'
+import { useAuth } from '@/hooks/useAuth'
 import { useNickname } from '@/hooks/useNickname'
 
 type Errors = { nickname?: string; room?: string }
@@ -23,10 +24,18 @@ const TIMER_PRESETS = [
 
 export default function LobbyPage() {
   const router = useRouter()
-  const { user, error: authError, firebaseOn, isLoading: authLoading } = useAnonymousUser()
+  const { user, profile, error: authError, firebaseOn, isLoading: authLoading } = useAuth()
   const [savedNickname, saveNickname] = useNickname()
   const [nicknameDraft, setNicknameDraft] = useState<string | null>(null)
-  const nickname = nicknameDraft ?? savedNickname
+  const accountName = !user || user.isAnonymous
+    ? ""
+    : (
+        user.displayName ||
+        user.providerData.find((provider) => provider.displayName)?.displayName ||
+        profile?.displayName ||
+        ""
+      ).trim().slice(0, NICKNAME_MAX_LENGTH)
+  const nickname = nicknameDraft ?? (savedNickname || accountName)
 
   const [tab, setTab] = useState<'create' | 'join'>('create')
   const [roomName, setRoomName] = useState('')
@@ -103,7 +112,8 @@ export default function LobbyPage() {
           <div><span className="feature-icon"><Icon name="clock" /></span><div><strong>함께 도는 뽀모도로</strong><p>스터디원 모두의 타이머가 같이 흘러가요</p></div></div>
           <div><span className="feature-icon"><Icon name="leaf" /></span><div><strong>내 자세도 소중하게</strong><p>AI가 거북목을 살짝 알려드려요</p></div></div>
         </div>
-        <div style={{ marginTop: 24 }}>
+        <div style={{ marginTop: 24 }} className="space-y-4">
+          <EyeRestPanel />
           <AICoachCard />
         </div>
       </section>
@@ -140,6 +150,6 @@ export default function LobbyPage() {
         </>}
       </section>
     </div>
-    <div className="lobby-bottom"><Icon name="shield" size={16} /><span>로그인 없이 바로 시작해요. 카메라는 스터디룸에서 원할 때만 켜지고, 영상은 전송되지 않아요.</span></div>
+    <div className="lobby-bottom"><Icon name="shield" size={16} /><span>게스트로도 바로 시작할 수 있어요. 카메라는 스터디룸에서 원할 때만 켜지고, 영상은 전송되지 않아요.</span></div>
   </main>
 }

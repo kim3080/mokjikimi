@@ -17,8 +17,10 @@ const POSTURE_SYNC_DEBOUNCE_MS = 1000
 // 내 카메라 + 자세 감지. 사진과 영상은 저장하지 않고 자세 상태만 방에 전달합니다.
 export function PostureCamera({
   onPostureChange,
+  onSample,
 }: {
   onPostureChange: (posture: PostureStatus | null) => void
+  onSample?: (sample: { score: number; level: PostureStatus }) => void
 }) {
   const {
     videoRef,
@@ -74,39 +76,38 @@ export function PostureCamera({
     return () => clearTimeout(id)
   }, [posture, onPostureChange])
 
+  const lastSampleAtRef = useRef(0)
+  useEffect(() => {
+    if (!isDetecting || !metrics || !onSample) return
+    const now = Date.now()
+    if (now - lastSampleAtRef.current < 60_000) return
+    lastSampleAtRef.current = now
+    onSample({ score: Math.round(metrics.postureScore), level: metrics.status })
+  }, [isDetecting, metrics, onSample])
+
   // 뷰 1 (실시간 웹캠) 및 뷰 2 (AI 골격 진단) 개별 활성화 상태 (독립 제어)
   const [showWebcamView, setShowWebcamView] = useState(true)
   const [showSkeletonView, setShowSkeletonView] = useState(true)
 
   // 둘 중 하나라도 켜져 있을 때만 실제 감지 루프 작동
   const handleToggleWebcam = async () => {
-    if (!showWebcamView) {
-      setShowWebcamView(true)
-      if (!isDetecting) {
-        await toggleDetection()
-      }
-    } else {
+    if (isDetecting && showWebcamView) {
       setShowWebcamView(false)
-      // 만약 스켈레톤 뷰도 꺼져 있다면 전체 감지 정지
-      if (!showSkeletonView && isDetecting) {
-        toggleDetection()
-      }
+      if (!showSkeletonView) toggleDetection()
+      return
     }
+    setShowWebcamView(true)
+    if (!isDetecting) await toggleDetection()
   }
 
   const handleToggleSkeleton = async () => {
-    if (!showSkeletonView) {
-      setShowSkeletonView(true)
-      if (!isDetecting) {
-        await toggleDetection()
-      }
-    } else {
+    if (isDetecting && showSkeletonView) {
       setShowSkeletonView(false)
-      // 만약 웹캠 뷰도 꺼져 있다면 전체 감지 정지
-      if (!showWebcamView && isDetecting) {
-        toggleDetection()
-      }
+      if (!showWebcamView) toggleDetection()
+      return
     }
+    setShowSkeletonView(true)
+    if (!isDetecting) await toggleDetection()
   }
 
   const isWebcamRunning = isDetecting && showWebcamView

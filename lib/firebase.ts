@@ -1,5 +1,5 @@
-import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app"
-import { getAuth, type Auth } from "firebase/auth"
+import { initializeApp, getApps, type FirebaseApp } from "firebase/app"
+import { browserLocalPersistence, getAuth, setPersistence, type Auth } from "firebase/auth"
 import { getFirestore, type Firestore } from "firebase/firestore"
 import { firebaseWebConfig, type FirebaseWebConfig } from "@/lib/firebase-public"
 
@@ -11,21 +11,27 @@ export function isFirebaseConfigured() {
   return config != null
 }
 
+function pageAuthDomain(fallback: string) {
+  if (typeof window === "undefined") return fallback
+  // Firebase는 로그인 도우미를 항상 https로 엽니다. http 개발 서버에 같은 주소를 넣으면 연결이 끊깁니다.
+  if (window.location.protocol !== "https:") return fallback
+  return window.location.host
+}
+
 function firebaseApp() {
   if (!config) {
     throw new Error("Firebase 설정값이 없습니다.")
   }
   if (!app) {
-    app = getApps().length
-      ? getApp()
-      : initializeApp({
-          apiKey: config.apiKey,
-          authDomain: config.authDomain,
-          projectId: config.projectId,
-          appId: config.appId,
-          ...(config.storageBucket ? { storageBucket: config.storageBucket } : {}),
-          ...(config.messagingSenderId ? { messagingSenderId: config.messagingSenderId } : {}),
-        })
+    const options = {
+      apiKey: config.apiKey,
+      authDomain: pageAuthDomain(config.authDomain),
+      projectId: config.projectId,
+      appId: config.appId,
+      ...(config.storageBucket ? { storageBucket: config.storageBucket } : {}),
+      ...(config.messagingSenderId ? { messagingSenderId: config.messagingSenderId } : {}),
+    }
+    app = getApps().find((item) => item.name === "mokjikimi") ?? initializeApp(options, "mokjikimi")
   }
   return app
 }
@@ -59,8 +65,19 @@ export function ensureFirebase() {
   return ready
 }
 
+let persistenceReady: Promise<void> | null = null
+
 export function getFirebaseAuth(): Auth {
-  return getAuth(firebaseApp())
+  const auth = getAuth(firebaseApp())
+  if (typeof window !== "undefined" && !persistenceReady) {
+    persistenceReady = setPersistence(auth, browserLocalPersistence).then(() => undefined)
+  }
+  return auth
+}
+
+export function waitForAuthPersistence() {
+  getFirebaseAuth()
+  return persistenceReady ?? Promise.resolve()
 }
 
 export function getDb(): Firestore {

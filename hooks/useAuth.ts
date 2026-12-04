@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { onAuthStateChanged, signInAnonymously, type User } from "firebase/auth";
-import { ensureFirebase, getFirebaseAuth } from "@/lib/firebase";
-import { signInWithGoogle, logoutUser } from "@/lib/auth";
+import { ensureFirebase, getFirebaseAuth, waitForAuthPersistence } from "@/lib/firebase";
+import { completeGoogleRedirect, signInWithGoogle, logoutUser } from "@/lib/auth";
 import {
   upsertUserProfile,
   updateUserPersona,
@@ -38,7 +38,10 @@ let globalProfile: UserProfile | null = null;
 let globalLoading: boolean = true;
 let globalFirebaseOn = false;
 let globalError: string | null = null;
+let globalLoginError: string | null = null;
 let isListenerAttached = false;
+let googleLoginInFlight = false;
+let keepGoogleSession = false;
 const subscribers = new Set<() => void>();
 
 function notifySubscribers() {
@@ -70,32 +73,45 @@ async function initAuthListener() {
     return;
   }
 
-  // 2. [핵심] 안전 타임아웃: 네트워크 지연 시 1초 내에 무조건 로딩을 풀어 무한 대기 방지
+  // 저장된 Google 계정보다 먼저 게스트를 만들지 않습니다. 나갔다가 들어와도 같은 계정입니다.
   const timeoutId = setTimeout(() => {
-    if (globalLoading) {
-      console.info("[Auth] 응답 지연으로 즉각 로컬 게스트 세션으로 진입합니다.");
-      if (!globalUser) globalUser = createFallbackUser();
+    if (globalLoading && !globalUser) {
+      globalUser = createFallbackUser();
       globalLoading = false;
       notifySubscribers();
     }
-  }, 1000);
+  }, 8000);
 
   try {
+    await waitForAuthPersistence();
     const auth = getFirebaseAuth();
+    const redirectUser = await completeGoogleRedirect();
+    if (redirectUser && !redirectUser.isAnonymous) {
+      globalUser = redirectUser;
+      keepGoogleSession = true;
+      globalLoginError = null;
+    }
 
     onAuthStateChanged(auth, (current) => {
       clearTimeout(timeoutId);
 
       if (current) {
+        if (keepGoogleSession && current.isAnonymous) return;
+        if (!current.isAnonymous) keepGoogleSession = true;
         globalUser = current;
-        globalLoading = false;
+        if (!googleLoginInFlight || !current.isAnonymous) {
+          globalLoading = false;
+          if (!current.isAnonymous) googleLoginInFlight = false;
+        }
         notifySubscribers();
         // 프로필은 백그라운드에서 비동기 처리하여 화면 렌더링을 절대 지연시키지 않음
         backgroundSyncProfile(current);
         return;
       }
 
-      // 로그인된 사용자가 없으면 익명 로그인 시도
+      // Google 로그인이 진행 중이면 익명 로그인을 겹치지 않는다.
+      if (googleLoginInFlight) return;
+
       signInAnonymously(auth)
         .then((cred) => {
           globalUser = cred.user;
@@ -136,16 +152,17 @@ export function useAuth() {
 
   const isLoggingInRef = useRef(false);
 
-  // Google 소셜 로그인 실행
   const handleGoogleLogin = useCallback(async () => {
     if (isLoggingInRef.current) return null;
     isLoggingInRef.current = true;
+    googleLoginInFlight = true;
+    const pending = signInWithGoogle();
     globalLoading = true;
-    globalError = null;
+    globalLoginError = null;
     notifySubscribers();
 
     try {
-      const result = await signInWithGoogle();
+      const result = await pending;
       globalUser = result.user;
       globalLoading = false;
       notifySubscribers();
@@ -153,32 +170,31 @@ export function useAuth() {
       return result.user;
     } catch (err: any) {
       globalLoading = false;
-      if (err?.code === "auth/popup-closed-by-user") {
-        console.info("사용자가 Google 로그인 팝업을 닫았습니다.");
-        notifySubscribers();
-        return null;
-      }
-      console.error("Google 로그인 실패:", err);
-      globalError = err?.message || "Google 로그인에 실패했습니다.";
+      globalLoginError = "Google 계정 연동에 실패했습니다. 다시 시도해 주세요.";
       notifySubscribers();
       return null;
     } finally {
+      googleLoginInFlight = false;
       isLoggingInRef.current = false;
     }
   }, []);
 
   // 로그아웃
   const handleLogout = useCallback(async () => {
+    keepGoogleSession = false;
+    googleLoginInFlight = false;
+    isLoggingInRef.current = false;
+    globalUser = null;
+    globalProfile = null;
+    globalLoginError = null;
     globalLoading = true;
     notifySubscribers();
 
     try {
       await logoutUser();
-      globalUser = createFallbackUser();
-      globalProfile = null;
     } catch (err: any) {
       console.error("로그아웃 오류:", err);
-    } finally {
+      globalUser = createFallbackUser();
       globalLoading = false;
       notifySubscribers();
     }
@@ -204,6 +220,7 @@ export function useAuth() {
     firebaseOn: globalFirebaseOn,
     isLoading: globalLoading,
     error: globalError,
+    loginError: globalLoginError,
     loginWithGoogle: handleGoogleLogin,
     logout: handleLogout,
     setPersona: handleSetPersona,

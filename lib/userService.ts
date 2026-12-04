@@ -147,6 +147,60 @@ export async function updateUserPersona(uid: string, persona: AIPersonaType): Pr
 }
 
 /**
+ * 자세 모니터링 세션 결과 저장.
+ * 안정민 postureService.savePostureSession 과 같은 users/{uid}/posture_sessions, daily_stats 구조입니다.
+ * 웹캠 모니터링이 끝나거나 20분 타이머가 끝날 때 호출합니다.
+ */
+export async function savePostureSession(
+  uid: string,
+  sessionData: {
+    score: number;
+    durationSeconds: number;
+    warningCount: number;
+    avgNeckAngle?: number | null;
+  }
+): Promise<string> {
+  const db = getDb();
+  const dateKey = new Date().toISOString().split("T")[0];
+  const sessionsCol = collection(db, "users", uid, "posture_sessions");
+  const sessionRef = doc(sessionsCol);
+  const dailyRef = doc(db, "users", uid, "daily_stats", dateKey);
+
+  await runTransaction(db, async (txn) => {
+    const dailySnap = await txn.get(dailyRef);
+    const prev = dailySnap.data() as
+      | { avgScore?: number; sessionsCount?: number; totalSeconds?: number; totalWarnings?: number }
+      | undefined;
+    const sessionsCount = (prev?.sessionsCount ?? 0) + 1;
+    const totalSeconds = (prev?.totalSeconds ?? 0) + (sessionData.durationSeconds || 0);
+    const totalWarnings = (prev?.totalWarnings ?? 0) + (sessionData.warningCount || 0);
+    const avgScore = Math.round(
+      (((prev?.avgScore ?? 0) * (prev?.sessionsCount ?? 0)) + (sessionData.score || 0)) / sessionsCount
+    );
+
+    txn.set(sessionRef, {
+      score: Math.round(sessionData.score || 0),
+      durationSeconds: sessionData.durationSeconds || 0,
+      warningCount: sessionData.warningCount || 0,
+      avgNeckAngle: sessionData.avgNeckAngle ?? null,
+      date: dateKey,
+      createdAt: serverTimestamp(),
+    });
+    txn.set(dailyRef, {
+      date: dateKey,
+      avgScore,
+      totalSeconds,
+      totalMinutes: Math.round(totalSeconds / 60),
+      totalWarnings,
+      sessionsCount,
+      updatedAt: serverTimestamp(),
+    });
+  });
+
+  return sessionRef.id;
+}
+
+/**
  * 자세 및 캡처 로그 저장 + 사용자 평균 점수 자동 재계산 트랜잭션
  */
 export async function recordPostureLog(
@@ -160,12 +214,31 @@ export async function recordPostureLog(
   await runTransaction(db, async (txn) => {
     const userSnap = await txn.get(uRef);
     const currentData = userSnap.data() as UserProfile | undefined;
+    const today = new Date().toISOString().split("T")[0];
+    const dailyRef = doc(db, "users", uid, "daily_stats", today);
+    const dailySnap = await txn.get(dailyRef);
+    const daily = dailySnap.data() as
+      | { avgScore?: number; sampleCount?: number; totalMinutes?: number; totalWarnings?: number; sessionsCount?: number }
+      | undefined;
+    const prevCount = daily?.sampleCount ?? 0;
+    const sampleCount = prevCount + 1;
+    const prevAvg = daily?.avgScore ?? logData.score;
+    const avgScore = Math.round((prevAvg * prevCount + logData.score) / sampleCount);
 
     // 1. 로그 문서 작성
     txn.set(logDocRef, {
       ...logData,
       uid,
       detectedAt: serverTimestamp(),
+    });
+
+    txn.set(dailyRef, {
+      date: today,
+      avgScore,
+      sampleCount,
+      totalMinutes: daily?.totalMinutes ?? 0,
+      totalWarnings: (daily?.totalWarnings ?? 0) + (logData.level === "perfect" ? 0 : 1),
+      sessionsCount: daily?.sessionsCount ?? 0,
     });
 
     // 2. 사용자 평균 점수 갱신 (지수가중평균 또는 누적 갱신)

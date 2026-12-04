@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteDoc,
   doc,
   getDoc,
   runTransaction,
@@ -128,7 +127,13 @@ export async function roomExists(code: string): Promise<boolean> {
 }
 
 export async function joinRoom(roomId: string, uid: string, nickname: string) {
-  await setDoc(memberRef(roomId, uid), {
+  const ref = memberRef(roomId, uid);
+  const existing = await getDoc(ref);
+  if (existing.exists()) {
+    await updateDoc(ref, { nickname, lastSeen: serverTimestamp() });
+    return;
+  }
+  await setDoc(ref, {
     nickname,
     posture: null,
     joinedAt: serverTimestamp(),
@@ -136,8 +141,12 @@ export async function joinRoom(roomId: string, uid: string, nickname: string) {
   });
 }
 
+// 나갔다가 다시 들어와도 같은 자리를 유지합니다. 문서는 지우지 않고 마지막 시각만 남깁니다.
 export async function leaveRoom(roomId: string, uid: string) {
-  await deleteDoc(memberRef(roomId, uid));
+  const ref = memberRef(roomId, uid);
+  const existing = await getDoc(ref);
+  if (!existing.exists()) return;
+  await updateDoc(ref, { lastSeen: serverTimestamp() });
 }
 
 export async function sendHeartbeat(roomId: string, uid: string) {
