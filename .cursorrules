@@ -1,0 +1,33 @@
+# Mokjikimi Project - Cursor AI Rules
+
+## Project Context
+- **Project Name**: 목지키미 (Mokjikimi) - 졸업작품
+- **Purpose**: 웹캠 기반 실시간 거북목/자세 모니터링 및 시각화 피드백 서비스
+- **Backend & DB**: Firebase Modular SDK (v12+) & Google Cloud Platform
+- **Key Services**:
+  - `src/firebase/config.js`: Firebase App, Auth, Firestore, Storage 초기화
+  - `src/services/authService.js`: Google 소셜 로그인 및 세션 관리
+  - `src/services/postureService.js`: 자세 세션 데이터 저장 및 Recharts용 시계열 통계(`daily_stats`)
+  - `src/services/captureService.js`: 웹캠 Canvas 캡처 이미지 Storage 업로드 및 로그
+
+## Firebase Guidelines
+1. **Strict Modular Syntax**:
+   - Always use Firebase Modular SDK (v9/v10/v12+).
+   - NEVER use legacy namespaced syntax (e.g. `firebase.auth()`, `firebase.firestore()`).
+   - Import methods explicitly:
+     ```javascript
+     import { collection, doc, setDoc, getDocs, query, where, orderBy } from 'firebase/firestore';
+     import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+     import { signInWithPopup, signOut } from 'firebase/auth';
+     ```
+2. **Environment Variables**:
+   - Always read Firebase keys through `src/firebase/config.js` or `.env` variables (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, etc.).
+   - Do NOT hardcode API keys or credentials directly in files.
+3. **Data Schema Consistency**:
+   - Collections:
+     - `users`: `{ uid, email, displayName, photoURL, createdAt, updatedAt }`
+     - `posture_sessions`: `{ uid, score, badPostureCount, durationMinutes, timestamp }`
+     - `daily_stats`: `{ uid, date (YYYY-MM-DD), averageScore, totalBadCount, sessionCount }`
+     - `capture_logs`: `{ uid, imageUrl, angle, status, timestamp }`
+4. **Error Handling**:
+   - Always wrap Firebase asynchronous calls in `try/catch` and provide Korean user-friendly log/error messages.
