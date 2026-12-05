@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김재호_FE_목지키미_포트폴리오</title>
+  <style>
+    :root {
+      --navy: #14261d;
+      --forest: #285b46;
+      --forest-soft: #f3f6ed;
+      --accent: #86aa6c;
+      --ink: #1f2d24;
+      --muted: #5e6d63;
+      --border: #dce5d4;
+      --bg: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #cbd5e1;
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 24px 0;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      margin: 0 auto 20px;
+      background: var(--bg);
+      padding: 18mm 18mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+    }
+    .page.cover {
+      background: var(--navy);
+      color: #f8fafc;
+    }
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5pt;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .cover .top-meta { color: #a7c0b0; border-bottom-color: #2c4a3a; }
+    .kicker {
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--forest);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .cover .kicker { color: #a3d99c; }
+    h1 { font-size: 27pt; line-height: 1.2; letter-spacing: -0.8px; margin-bottom: 12px; }
+    h2 { font-size: 17pt; line-height: 1.3; letter-spacing: -0.4px; color: var(--navy); margin-bottom: 8px; }
+    .cover h2 { color: #f8fafc; }
+    h3 { font-size: 11pt; color: var(--navy); margin-bottom: 6px; }
+    p, li { font-size: 9.6pt; color: var(--ink); }
+    .cover p { color: #d5e3d9; }
+    .lead { font-size: 11pt; color: var(--muted); margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #f9fbf7;
+    }
+    .card.white { background: #fff; }
+    .card.forest { background: var(--forest-soft); border-color: #c5d6b8; }
+    .badge {
+      display: inline-block;
+      font-size: 8pt;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #fff;
+      margin-right: 4px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 6px; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: #f1f5ee; color: var(--navy); font-weight: 700; }
+    pre {
+      background: #111c16;
+      color: #e4eecf;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: 8pt;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    ul { padding-left: 16px; }
+    li { margin-bottom: 4px; }
+    a { color: var(--forest); text-decoration: none; }
+    .cover a { color: #a3d99c; }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 10px;
+    }
+    .cover .footer-meta { border-top-color: #2c4a3a; color: #a7c0b0; }
+    .content { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .stat-num { font-size: 16pt; font-weight: 800; color: var(--forest); }
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 01: COVER -->
+  <section class="page cover">
+    <div>
+      <div class="top-meta"><span>KIM JAEHO · FRONTEND &amp; FULL-STACK</span><span>MOKJIKIMI · 2026</span></div>
+      <div style="margin-top: 26mm;">
+        <div class="kicker">PORTFOLIO / GRADUATION PROJECT</div>
+        <h1>목지키미 (Mokjikimi)<br />바른 자세로, 함께 오래.</h1>
+        <p style="font-size: 11.5pt; margin-top: 14px; max-width: 158mm;">
+          웹캠 영상을 서버로 전송하지 않는 <strong>100% 온디바이스 AI 자세 모니터링</strong>과
+          실시간 뽀모도로 스터디룸을 결합한 졸업작품 포트폴리오입니다.
+        </p>
+      </div>
+      <div class="grid-2" style="margin-top: 22mm;">
+        <div class="card" style="background:#1c3327; border-color:#2c4a3a;">
+          <h3 style="color:#a3d99c;">Frontend &amp; On-Device AI</h3>
+          <p>Next.js 16.3.5 · React 19 · TypeScript 5 · MediaPipe Tasks Vision · Recharts</p>
+        </div>
+        <div class="card" style="background:#1c3327; border-color:#2c4a3a;">
+          <h3 style="color:#a3d99c;">Realtime &amp; Security</h3>
+          <p>Firebase Auth · Cloud Firestore · firestore.rules · Web Audio API 오프라인 합성</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>김재호 (2024136091) · <a href="mailto:2024136091@g.shingu.ac.kr">2024136091@g.shingu.ac.kr</a></span>
+      <span>01 / 15</span>
+    </div>
+  </section>
+
+  <!-- PAGE 02: RECRUITER BRIEF -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>01 / RECRUITER BRIEF</span><span>김재호 · MOKJIKIMI</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">30초 요약</div>
+          <h2>프라이버시 제약과 실시간 동기화를 프론트엔드 구조로 풀었습니다.</h2>
+          <p class="lead">웹캠 영상 유출 우려, 하이드레이션 불일치, 중복 로그인 팝업, 프로덕션 빌드 타입 오류를 실제 코드와 검증 로그로 해결했습니다.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card forest"><div class="stat-num">100%</div><p><strong>온디바이스 추론</strong><br />서버 영상 전송 0건</p></div>
+          <div class="card forest"><div class="stat-num">0 Error</div><p><strong>빌드 · 린트 검증</strong><br />TS / ESLint 통과</p></div>
+          <div class="card forest"><div class="stat-num">200 OK</div><p><strong>프로덕션 서버 구동</strong><br />127.0.0.1:3847 확인</p></div>
+        </div>
+        <div class="card white">
+          <h3>담당 역할 요약 (팀 힘들조 · Team Lead)</h3>
+          <table>
+            <tr><th style="width:26%;">영역</th><th>직접 구현 및 검증 내용</th></tr>
+            <tr><td><strong>스터디룸 &amp; 타이머</strong></td><td>실시간 방 입장·공동 뽀모도로 타이머 동기화, 시연용·직접 입력 프리셋 구현</td></tr>
+            <tr><td><strong>인증 &amp; 상태 안정화</strong></td><td><code>useAuth.ts</code> 전역 싱글톤, 중복 Google 팝업 방지, 하이드레이션 가드 적용</td></tr>
+            <tr><td><strong>통계 &amp; 휴식 UX</strong></td><td><code>PostureStatsModal</code>(Recharts) 실측 세션 연동, <code>EyeRestPanel</code> 20-20-20 통합</td></tr>
+            <tr><td><strong>보안 &amp; 품질 검증</strong></td><td><code>firestore.rules</code> 강화, <code>TS2322</code>·<code>prefer-const</code> 수정, <code>next build</code> 통과</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>2024136091@g.shingu.ac.kr · 신구대학교 소프트웨어공학</span><span>02 / 15</span></div>
+  </section>
+
+  <!-- PAGE 03: PROJECT OVERVIEW -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>02 / PROJECT OVERVIEW</span><span>TEAM &amp; OWNERSHIP</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">PROJECT CONTEXT</div>
+          <h2>팀 힘들조(3인) 역할 경계와 15주 개발 흐름</h2>
+        </div>
+        <table>
+          <tr><th style="width:22%;">팀원</th><th style="width:24%;">역할</th><th>담당 업무</th></tr>
+          <tr><td><strong>김재호 (본인)</strong></td><td>Team Lead / Full-Stack</td><td>아키텍처 설계, 타이머 실시간 동기화, 인증·보안 규칙, 통계 모달, 빌드·배포 검증</td></tr>
+          <tr><td><strong>박진규</strong></td><td>Frontend Engineer</td><td>반응형 스터디룸 UI/UX, 소셜 카드 컴포넌트, 20-20-20 휴식 UI</td></tr>
+          <tr><td><strong>안정민</strong></td><td>AI Vision Engineer</td><td>MediaPipe 관절 랜드마크 추출, 체형 맞춤형 영점 조절 및 거북목 판별 알고리즘</td></tr>
+        </table>
+        <div class="card forest">
+          <h3>프로젝트 기간 및 산출물</h3>
+          <ul>
+            <li><strong>개발 기간</strong>: 2026년 9월 ~ 12월 (4주차~15주차 보고서 및 회의록 <code>docs/WEEK_*</code> 기록)</li>
+            <li><strong>저장소</strong>: <a href="https://github.com/kim3080/mokjikimi">github.com/kim3080/mokjikimi</a> (<code>week13-eye-rest-stats</code> 브랜치)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Team Ownership · 3-Member Collaboration</span><span>03 / 15</span></div>
+  </section>
+
+  <!-- PAGE 04: PROBLEM & GOAL -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>03 / PROBLEM &amp; GOAL</span><span>WHY MOKJIKIMI</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">문제 정의</div>
+          <h2>기존 자세 교정 앱의 3가지 한계를 해결했습니다.</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card white"><h3>1. 프라이버시 침해 우려</h3><p>웹캠 영상이 외부 서버에 업로드·저장될 수 있다는 심리적 거부감</p></div>
+          <div class="card white"><h3>2. 체형별 오탐지</h3><p>앉은 키·의자 높이·카메라 각도 차이로 인한 부정확한 경고</p></div>
+          <div class="card white"><h3>3. 오프라인 전시장 제약</h3><p>외부 API·MP3 의존 시 전시장 네트워크 장애로 기능 중단 위험</p></div>
+        </div>
+        <div class="card forest">
+          <h3>해결 전략</h3>
+          <ul>
+            <li><strong>100% 온디바이스 AI</strong>: MediaPipe 추론을 브라우저 내부에서만 실행하고, DB에는 자세 상태만 기록.</li>
+            <li><strong>체형 맞춤형 영점 조절</strong>: 사용자의 바른 자세 기준치를 등록해 개인화된 거북목 판정.</li>
+            <li><strong>Web Audio API 오실레이터</strong>: 외부 음원 파일 없이 브라우저에서 경고음·완료음을 자체 합성.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Problem Definition &amp; Design Strategy</span><span>04 / 15</span></div>
+  </section>
+
+  <!-- PAGE 05: ARCHITECTURE & PRIVACY -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>04 / ARCHITECTURE &amp; PRIVACY</span><span>ON-DEVICE PIPELINE</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">PRIVACY-FIRST ARCHITECTURE</div>
+          <h2>영상은 브라우저에, 상태만 Firestore에 동기화합니다.</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card forest">
+            <h3>브라우저 내부 처리 (On-Device)</h3>
+            <ul>
+              <li>웹캠 스트림 수신 → MediaPipe Pose Landmarker 추론</li>
+              <li>HTML5 Canvas 2D 골격 오버레이 렌더링</li>
+              <li>로컬 저장소에는 카메라 권한 허용 및 자세 확인 ON/OFF 여부만 기록</li>
+            </ul>
+          </div>
+          <div class="card white">
+            <h3>서버/DB 동기화 최소화</h3>
+            <ul>
+              <li><code>rooms/{roomId}/members/{uid}</code>에는 <code>posture</code>(<code>perfect/warning/danger</code>)만 공유</li>
+              <li>서버 측 OpenAI 외부 호출 제거(<code>1362f62</code>) 및 로컬 개발 서버 바인딩(<code>127.0.0.1:3847</code>)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Privacy-First On-Device Architecture</span><span>05 / 15</span></div>
+  </section>
+
+  <!-- PAGE 06: CASE 01 STUDY ROOM & TIMER -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>05 / CASE STUDY 01 · STUDY ROOM</span><span>SHARED POMODORO</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">CORE FEATURE 01</div>
+          <h2>실시간 공동 뽀모도로 스터디룸 &amp; 시연용 데모 모드</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card white">
+            <h3>공동 타이머 동기화</h3>
+            <ul>
+              <li><code>25분/5분</code>, <code>50분/10분</code>, <code>1분/1분(시연용)</code> 및 집중·휴식 시간 직접 입력 지원.</li>
+              <li>방 내 모든 참가자가 동일한 타이머 상태(<code>focus</code> / <code>break</code> / <code>ready</code>)를 실시간 공유.</li>
+            </ul>
+          </div>
+          <div class="card forest">
+            <h3>전시·발표용 데모 참여자</h3>
+            <ul>
+              <li><code>[다른 참여자 데모]</code> 토글로 하루·도윤 카드 상태 시연 가능.</li>
+              <li>실제 참가자 입장 시 자동으로 데모 카드가 대체되어 실사용과 자연스럽게 전환.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Case 01 · app/room/[roomId]/page.tsx</span><span>06 / 15</span></div>
+  </section>
+
+  <!-- PAGE 07: CASE 02 CALIBRATION & DUAL VIEW -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>06 / CASE STUDY 02 · POSTURE AI</span><span>CALIBRATION &amp; AUDIO</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">CORE FEATURE 02</div>
+          <h2>듀얼 뷰포트 · 영점 조절 · 오프라인 Web Audio 알림</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card white">
+            <h3>독립 제어 듀얼 모니터링</h3>
+            <ul>
+              <li>원본 웹캠 뷰와 AI 골격 추적 뷰를 각각 ON/OFF 제어.</li>
+              <li><code>[바른 자세 영점 맞추기]</code> 클릭 시 개인 기준 좌표를 등록해 체형별 오탐지 감소.</li>
+            </ul>
+          </div>
+          <div class="card forest">
+            <h3>Web Audio API 오프라인 합성</h3>
+            <ul>
+              <li><code>soundService.ts</code>에서 오실레이터 주파수 발진기로 소리 직접 합성.</li>
+              <li>거북목 2단 경고 차임(D5→A5, 3.5초 쿨다운), 영점 확인음, 세션 완료음 제공.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Case 02 · PostureCamera &amp; soundService</span><span>07 / 15</span></div>
+  </section>
+
+  <!-- PAGE 08: CASE 03 EYE REST PANEL -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>07 / CASE STUDY 03 · EYE REST</span><span>20-20-20 GUIDE</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">CORE FEATURE 03</div>
+          <h2>20-20-20 눈·목 휴식 타이머 &amp; 스트레칭 가이드</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card forest">
+            <h3>EyeRestPanel (20분 원형 타이머)</h3>
+            <ul>
+              <li>SVG 원형 프로그레스(<code>RING = 377</code>)로 20분(<code>1200초</code>) 경과 시각화.</li>
+              <li>타이머 완료 시 <em>"20분이 지났습니다! 창밖 먼 곳을 20초간 바라보며 눈과 목을 쉬어주세요."</em> 안내.</li>
+            </ul>
+          </div>
+          <div class="card white">
+            <h3>2단계 스트레칭 홀드 타이머</h3>
+            <ul>
+              <li>1단계: 턱 뒤로 당기기 (Chin Tuck · 5초 유지)</li>
+              <li>2단계: 견갑골 날개뼈 모으기 (7초 유지)</li>
+            </ul>
+          </div>
+        </div>
+        <pre>// components/EyeRestPanel.tsx — 20분 타이머 및 완료 콜백
+const TOTAL_SECONDS = 20 * 60;
+const RING = 377;
+// ...
+setFinishedMessage("20분이 지났습니다! 창밖 먼 곳을 20초간 바라보며 눈과 목을 쉬어주세요.");
+onCompleteRef.current?.();</pre>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Case 03 · components/EyeRestPanel.tsx</span><span>08 / 15</span></div>
+  </section>
+
+  <!-- PAGE 09: CASE 04 AI COACH & STATS -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>08 / CASE STUDY 04 · ANALYTICS</span><span>RECHARTS &amp; COACHING</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">CORE FEATURE 04</div>
+          <h2>실측 세션 기반 주간 통계 모달 &amp; AI 코칭 피드백</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card white">
+            <h3>PostureStatsModal (Recharts)</h3>
+            <ul>
+              <li><strong>4대 KPI</strong>: 주간 평균 점수, 총 집중 시간, 경고 방지 횟수, 연속 스트릭.</li>
+              <li><strong>3대 탭</strong>: 일별 추이(AreaChart), 집중 vs 경고(BarChart), 7일 상세표.</li>
+              <li><code>getInitialStats(7)</code>로 무깜빡임 렌더링 후 <code>fetchDailyStats</code> 동기화.</li>
+            </ul>
+          </div>
+          <div class="card forest">
+            <h3>AI 코칭 &amp; 회원 접근 제어</h3>
+            <ul>
+              <li><strong>힐러 모드 vs 팩폭 모드</strong> 페르소나별 맞춤형 자세 교정 코칭 제공.</li>
+              <li>비로그인 게스트의 통계 열람을 차단하고 원클릭 Google 로그인 모달로 유도.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Case 04 · PostureStatsModal &amp; statsService</span><span>09 / 15</span></div>
+  </section>
+
+  <!-- PAGE 10: CASE 05 AUTH, HYDRATION & TYPE FIXES -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>09 / CASE STUDY 05 · STABILITY</span><span>AUTH, HYDRATION, TS2322</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">BUG FIXES &amp; TYPE SAFETY</div>
+          <h2>인증 중복 요청 · 하이드레이션 · 빌드 타입 오류 해결</h2>
+        </div>
+        <table>
+          <tr><th style="width:24%;">문제</th><th style="width:38%;">원인</th><th>해결 방법</th></tr>
+          <tr><td><strong>Google 팝업 2회 요청</strong></td><td>중복 클릭 시 인증 요청 동시 실행</td><td><code>useAuth.ts</code> 전역 싱글톤 + <code>googleLoginInFlight</code> 가드</td></tr>
+          <tr><td><strong>하이드레이션 불일치</strong></td><td>SSR 트리와 클라이언트 인증 상태 차이</td><td><code>mounted</code> 가드 및 <code>suppressHydrationWarning</code> 적용</td></tr>
+          <tr><td><strong>next build 실패 (TS2322)</strong></td><td><code>.filter()</code> 체이닝으로 <code>status</code>가 <code>string</code> 추론</td><td>배열 리터럴에 <code>satisfies ParticipantView[]</code> 적용</td></tr>
+          <tr><td><strong>ESLint 오류</strong></td><td><code>let globalError</code> 미재할당</td><td><code>const globalError</code>로 수정 (<code>0 error</code> 달성)</td></tr>
+        </table>
+        <pre>// app/room/[roomId]/page.tsx — TypeScript TS2322 해결
+const mockTeamMembers: ParticipantView[] = ([
+  { id: 'demo-user-haru', nickname: '하루', status: ..., posture: 'perfect' },
+  { id: 'demo-user-doyun', nickname: '도윤', status: ..., posture: 'warning' },
+] satisfies ParticipantView[]).filter((member) => member.id !== uid && member.nickname !== nickname);</pre>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Case 05 · Stability &amp; Build Verification</span><span>10 / 15</span></div>
+  </section>
+
+  <!-- PAGE 11: CASE 06 FIRESTORE RULES -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>10 / CASE STUDY 06 · SECURITY</span><span>FIRESTORE RULES</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">SECURITY BOUNDARY</div>
+          <h2>클라이언트-DB 경계 검증: firestore.rules 강화</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card forest">
+            <h3>엄격한 스키마 &amp; 크기 검증</h3>
+            <ul>
+              <li><code>hasOnly</code>로 허용 필드 외 임의 필드 삽입 차단.</li>
+              <li>점수(0~100), 시간(0~86400), 문서 크기(<code>&lt; 1500</code> bytes) 제한.</li>
+              <li><code>!("snapshotUrl" in request.resource.data)</code>로 이미지 저장 원천 차단.</li>
+            </ul>
+          </div>
+          <div class="card white">
+            <h3>방장·멤버 권한 분리</h3>
+            <ul>
+              <li><code>rooms/{roomId}</code> 목록 전체 조회 차단(<code>allow list: if false</code>).</li>
+              <li>방 삭제는 <code>isHost(roomId)</code>만 허용, 멤버는 타이머·자세 필드만 갱신 가능.</li>
+            </ul>
+          </div>
+        </div>
+        <pre>// firestore.rules
+function isValidPostureSession() {
+  return request.resource.data.keys().hasOnly(["score", "durationSeconds", "warningCount", "avgNeckAngle", "date", "createdAt"])
+    && request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 100
+    && request.resource.size() < 1500
+    && !("snapshotUrl" in request.resource.data);
+}</pre>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Case 06 · firestore.rules Validation</span><span>11 / 15</span></div>
+  </section>
+
+  <!-- PAGE 12: DESIGN SYSTEM & A11Y -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>11 / DESIGN SYSTEM &amp; A11Y</span><span>TOKENS &amp; ACCESSIBILITY</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">UI SYSTEM &amp; ACCESSIBILITY</div>
+          <h2>집중을 돕는 포레스트 그린 토큰과 웹 접근성</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card forest">
+            <h3>컬러 &amp; 레이아웃 토큰</h3>
+            <ul>
+              <li>Primary Forest: <code>#285B46</code> · Ink: <code>#253E30</code></li>
+              <li>Background: <code>#F8F9F5</code> · Header: <code>#FFFEFA</code></li>
+              <li>Focus Outline: <code>3px solid #86AA6C</code> (<code>outline-offset: 4px</code>)</li>
+            </ul>
+          </div>
+          <div class="card white">
+            <h3>접근성 &amp; 반응형</h3>
+            <ul>
+              <li><code>app/layout.tsx</code>: <code>lang="ko"</code> 및 <code>본문으로 건너뛰기(#main-content)</code> 제공.</li>
+              <li>헤더·AI 코치 라벨 1줄 유지(<code>whitespace-nowrap</code>)로 레이아웃 깨짐 방지.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Design System · app/globals.css &amp; layout.tsx</span><span>12 / 15</span></div>
+  </section>
+
+  <!-- PAGE 13: DELIVERY & COLLABORATION -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>12 / DELIVERY &amp; PROCESS</span><span>WEEK 4–15 DOCS</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">DOCUMENTATION &amp; GIT FLOW</div>
+          <h2>15주간의 주차별 보고서 · 회의록 · GitHub 관리</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card white">
+            <h3>주차별 문서화 (docs/)</h3>
+            <ul>
+              <li><code>WEEK_4_REPORT.md</code> ~ <code>WEEK_8_REPORT.md</code></li>
+              <li><code>WEEK_9_12_REPORT.md</code> (소셜 통합·프라이버시)</li>
+              <li><code>WEEK_13_MEETING.md</code> &amp; <code>WEEK_13_15_REPORT.md</code></li>
+            </ul>
+          </div>
+          <div class="card forest">
+            <h3>GitHub 브랜치 및 배포 준비</h3>
+            <ul>
+              <li><code>week13-eye-rest-stats</code> 브랜치 커밋 및 <a href="https://github.com/kim3080/mokjikimi">github.com/kim3080/mokjikimi</a> 푸시 완료(<code>2d09e9e</code>).</li>
+              <li><code>docs/PRESENTATION.md</code> 및 웹 슬라이드(<code>presentation.html</code>) 구비.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Delivery Practice · Documentation &amp; Git</span><span>13 / 15</span></div>
+  </section>
+
+  <!-- PAGE 14: VERIFICATION & EVIDENCE -->
+  <section class="page">
+    <div>
+      <div class="top-meta"><span>13 / EVIDENCE &amp; VERIFICATION</span><span>ACTUAL LOGS</span></div>
+      <div class="content">
+        <div>
+          <div class="kicker">VERIFICATION LOGS (2026-12-05 실측)</div>
+          <h2>실제 실행한 린트 · 빌드 · 프로덕션 서버 검증 결과</h2>
+        </div>
+        <table>
+          <tr><th style="width:26%;">검증 항목</th><th style="width:36%;">실행 명령</th><th>실측 결과</th></tr>
+          <tr><td><strong>ESLint 검사</strong></td><td><code>npm run lint</code></td><td><span class="badge">PASS</span> 0 error, 0 warning</td></tr>
+          <tr><td><strong>프로덕션 빌드</strong></td><td><code>npm run build</code> (Next.js 16.3.5 Turbopack)</td><td><span class="badge">PASS</span> TypeScript 검사 및 6개 라우트 빌드 완료</td></tr>
+          <tr><td><strong>프로덕션 서버</strong></td><td><code>next start --port 3847 --hostname 127.0.0.1</code></td><td><span class="badge">PASS</span> <code>GET /</code> → <code>200</code>, <code>/api/firebase-config</code> → <code>200</code></td></tr>
+        </table>
+        <div class="card forest">
+          <h3>Evidence Links</h3>
+          <p>GitHub: <a href="https://github.com/kim3080/mokjikimi">github.com/kim3080/mokjikimi</a> (<code>week13-eye-rest-stats</code>) · 발표 자료: <code>docs/PRESENTATION.md</code></p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Actual Verification Logs · No Simulated Metrics</span><span>14 / 15</span></div>
+  </section>
+
+  <!-- PAGE 15: CONTACT -->
+  <section class="page cover">
+    <div>
+      <div class="top-meta"><span>14 / CONTACT</span><span>THANK YOU</span></div>
+      <div style="margin-top: 34mm;">
+        <div class="kicker">NEXT STEP</div>
+        <h1>감사합니다.<br />프라이버시와 검증으로 답하겠습니다.</h1>
+        <p style="font-size: 11pt; margin-top: 14px;">
+          프로젝트: <strong>목지키미 (Mokjikimi)</strong><br />
+          포트폴리오 내 모든 코드와 테스트 결과는 2026-12-05 실제 환경에서 직접 검증한 기록입니다.
+        </p>
+      </div>
+      <div class="card" style="background:#1c3327; border-color:#2c4a3a; margin-top: 20mm;">
+        <h3 style="color:#a3d99c;">Contact</h3>
+        <p>이름: <strong>김재호</strong> (신구대학교 소프트웨어공학 · 2024136091)</p>
+        <p style="margin-top:4px;">이메일: <a href="mailto:2024136091@g.shingu.ac.kr">2024136091@g.shingu.ac.kr</a></p>
+        <p style="margin-top:4px;">GitHub: <a href="https://github.com/kim3080/mokjikimi">https://github.com/kim3080/mokjikimi</a></p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>김재호 · Mokjikimi Portfolio PDF (15 Pages)</span>
+      <span>15 / 15</span>
+    </div>
+  </section>
+
+</body>
+</html>
