@@ -37,7 +37,7 @@ let globalUser: User | null = null;
 let globalProfile: UserProfile | null = null;
 let globalLoading: boolean = true;
 let globalFirebaseOn = false;
-let globalError: string | null = null;
+const globalError: string | null = null;
 let globalLoginError: string | null = null;
 let isListenerAttached = false;
 let googleLoginInFlight = false;
@@ -163,6 +163,7 @@ export function useAuth() {
 
     try {
       const result = await pending;
+      if (!result.user.isAnonymous) keepGoogleSession = true;
       globalUser = result.user;
       globalLoading = false;
       notifySubscribers();
@@ -170,7 +171,18 @@ export function useAuth() {
       return result.user;
     } catch (err: any) {
       globalLoading = false;
-      globalLoginError = "Google 계정 연동에 실패했습니다. 다시 시도해 주세요.";
+      const code = typeof err?.code === "string" ? err.code : "";
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        notifySubscribers();
+        return null;
+      }
+      if (code === "auth/unauthorized-domain") {
+        globalLoginError = "승인되지 않은 도메인입니다. localhost로 접속하거나 Firebase 콘솔에 도메인을 등록해 주세요.";
+      } else {
+        globalLoginError = code
+          ? `Google 계정 연동에 실패했습니다. (${code})`
+          : "Google 계정 연동에 실패했습니다. 다시 시도해 주세요.";
+      }
       notifySubscribers();
       return null;
     } finally {

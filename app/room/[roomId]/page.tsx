@@ -154,7 +154,7 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
     : null;
   const otherCards = others.map((m) => toParticipant(m, room, serverNow, false)).filter((p): p is ParticipantView => p !== null);
 
-  const mockTeamMembers: ParticipantView[] = [
+  const mockTeamMembers: ParticipantView[] = ([
     {
       id: 'demo-user-haru',
       nickname: '하루',
@@ -167,7 +167,7 @@ export default function StudyRoomPage({ params }: { params: Promise<{ roomId: st
       status: room.timer.status === 'running' ? (room.timer.mode === 'work' ? 'focus' : 'break') : 'ready',
       posture: 'warning',
     },
-  ].filter((member) => member.id !== uid && member.nickname !== nickname)
+  ] satisfies ParticipantView[]).filter((member) => member.id !== uid && member.nickname !== nickname)
 
   const effectiveOtherCards = [
     ...otherCards,

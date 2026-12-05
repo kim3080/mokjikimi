@@ -2,6 +2,7 @@ import {
   GoogleAuthProvider,
   getRedirectResult,
   signInWithCredential,
+  signInWithPopup,
   signInWithRedirect,
   signOut,
   type User,
@@ -28,22 +29,34 @@ async function signInWithExistingCredential(error: unknown) {
 }
 
 /**
- * Google 계정 연동은 현재 탭에서만 진행합니다. 새 창은 열지 않습니다.
- * 계정 선택 뒤 이 탭이 목지키미로 돌아옵니다.
+ * Google 계정 연동을 팝업으로 진행합니다.
+ * 팝업이 차단된 경우에만 현재 탭 리다이렉트로 폴백합니다.
  */
-export function signInWithGoogle(): Promise<{ user: User; isNewUser?: boolean; isLinked?: boolean }> {
+export async function signInWithGoogle(): Promise<{ user: User; isNewUser?: boolean; isLinked?: boolean }> {
   if (!isFirebaseConfigured()) {
-    return Promise.reject(new Error("Firebase 설정값이 없습니다. .env.local 설정을 확인하세요."));
+    throw new Error("Firebase 설정값이 없습니다. .env.local 설정을 확인하세요.");
   }
 
   const auth = getFirebaseAuth();
   const provider = googleProvider();
-  // 이미 있는 Google 계정은 익명 계정에 붙이면 실패하고 연동 버튼이 남습니다.
-  const pending = signInWithRedirect(auth, provider);
 
-  return pending.then(() => new Promise(() => {
-    // 이 탭이 Google로 이동하므로 결과는 돌아온 뒤 completeGoogleRedirect에서 받습니다.
-  }));
+  try {
+    const result = await signInWithPopup(auth, provider);
+    return { user: result.user, isLinked: false };
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === "auth/credential-already-in-use") {
+      const user = await signInWithExistingCredential(error);
+      return { user, isLinked: false };
+    }
+    if (code === "auth/popup-blocked") {
+      await signInWithRedirect(auth, provider);
+      return new Promise(() => {
+        // 리다이렉트 후 completeGoogleRedirect에서 결과를 회수합니다.
+      });
+    }
+    throw error;
+  }
 }
 
 /** 같은 탭으로 돌아온 계정 연동 결과를 한 번만 회수합니다. */
