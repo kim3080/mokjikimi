@@ -155,11 +155,12 @@
           </ul>
         </div>
         <div class="card">
-          <h3>Realtime Sync &amp; Security</h3>
+          <h3>Realtime Sync, WebRTC &amp; Security</h3>
           <ul>
-            <li><strong>Firebase Authentication</strong>: 익명 + Google 소셜 로그인</li>
-            <li><strong>Cloud Firestore</strong>: 방 타이머, 자세 상태, 실측 세션 동기화</li>
-            <li><strong>firestore.rules</strong>: 인증·권한·필드·크기 검증 및 <code>snapshotUrl</code> 차단</li>
+            <li><strong>WebRTC Mesh 화상·음성</strong>: <code>useMeshVideo</code>, <code>VideoTile</code>, <code>/api/turn</code></li>
+            <li><strong>실시간 채팅 &amp; 얼굴 필터</strong>: <code>ChatPanel</code>, <code>FilterDock</code></li>
+            <li><strong>Firebase Auth &amp; Firestore</strong>: 타이머·세션 동기화, <code>/dashboard</code> 통계</li>
+            <li><strong>firestore.rules &amp; 방 정리</strong>: <code>snapshotUrl</code> 차단, <code>/api/cron/cleanup-rooms</code></li>
           </ul>
         </div>
       </div>
@@ -191,8 +192,8 @@
       </div>
       <div class="grid-2">
         <div class="card">
-          <h3>실시간 동기화 타이머</h3>
-          <p>25/5분, 50/10분, 1/1분(시연용) 및 직접 입력 프리셋을 지원하며 방 안 모든 참가자의 집중/휴식 상태가 실시간 동기화됩니다.</p>
+          <h3>실시간 화상 · 채팅 · 얼굴 필터</h3>
+          <p>WebRTC Mesh 기반 다자간 화상·음성(<code>VideoTile</code>), 사이드바 실시간 채팅(<code>ChatPanel</code>), 캠 하단 얼굴 필터(<code>FilterDock</code>)와 공동 뽀모도로 타이머를 한 화면에 통합했습니다.</p>
         </div>
         <div class="card">
           <h3>20-20-20 휴식 가이드 (EyeRestPanel)</h3>

@@ -27,6 +27,8 @@
 - **인증 및 프록시 설정 안정화 (`lib/auth.ts`, `lib/firebase.ts`, `hooks/useAuth.ts`, `next.config.ts`)**
   - `next.config.ts`에서 `/__/auth/:path*` 및 `/__/firebase/:path*` 리라이트를 설정해 Firebase 인증 흐름을 안정화했습니다.
   - 중복 클릭 방지 및 리다이렉트/팝업 인증 처리를 보완했습니다.
+- **다자간 화상·채팅·얼굴 필터·대시보드 통합 (`mokjikimi (3).zip` 기준 기능 반영)**
+  - WebRTC Mesh 화상·음성(`useMeshVideo.ts`, `VideoTile.tsx`, `RemoteAudio.tsx`, `/api/turn`), 실시간 채팅(`ChatPanel.tsx`), 얼굴 필터(`FilterDock.tsx`), 전용 대시보드(`app/dashboard/page.tsx`), 방 자동 정리(`/api/cron/cleanup-rooms`, `/api/rooms/[code]/leave`) 구성을 정리했습니다.
 - **최종 빌드·린트 오류 수정**
   - `app/room/[roomId]/page.tsx`: `mockTeamMembers`에 `satisfies ParticipantView[]`를 적용해 `.filter(...)` 이후에도 `ParticipantStatus` 타입이 유지되도록 수정 (`TS2322` 해결).
   - `hooks/useAuth.ts`: 재할당되지 않는 `globalError` 선언을 `const`로 수정 (`prefer-const` 해결).

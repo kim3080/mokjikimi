@@ -35,7 +35,12 @@
 ## Slide 4. 시스템 아키텍처 & 기술 스택
 - **Frontend**: Next.js 16.3.5 (App Router, Turbopack), React 19, TypeScript 5, Tailwind CSS v4
 - **On-Device AI**: `@mediapipe/tasks-vision` (Pose Landmarker) + HTML5 Canvas 2D
-- **Backend / Realtime DB**: Firebase Authentication (익명 + Google 소셜 로그인), Cloud Firestore (`firestore.rules` 기반 접근 제어)
+### Backend, WebRTC & Realtime Database
+* **WebRTC Mesh 화상·음성 (`useMeshVideo`, `VideoTile`, `RemoteAudio`, `/api/turn`)**
+* **실시간 채팅 & 얼굴 필터 (`ChatPanel`, `FilterDock`)**
+* **전용 대시보드 & 방 정리 (`/dashboard`, `/api/cron/cleanup-rooms`, `/api/rooms/[code]/leave`)**
+* **Firebase Authentication (익명 + Google 소셜 로그인)**
+* **Cloud Firestore (`firestore.rules` 기반 접근 제어)**
 - **Visualization & Audio**: Recharts (주간 통계 차트), Web Audio API (오프라인 사운드 합성)
 
 ---
